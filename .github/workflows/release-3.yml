@@ -1,0 +1,113 @@
+name: Veröffentlichung 3
+on:
+  push:
+    branches: [main]
+    paths: ['release/assets.json','.github/workflows/release-3.yml']
+permissions:
+  contents: read
+  actions: read
+env:
+  BUILD_RUN: '52528187216'
+  BUILD_COMMIT: '98283d265e1bb148bb6c827040450dde08dddd2f'
+jobs:
+  setup:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SWT-Windows
+          path: delivery
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_RUN }}
+      - name: Installation und Update unter Windows x64
+        run: |
+          python tools/check_files.py
+          if ($LASTEXITCODE) {throw 'Dateiprüfung'}
+          $setup = (Get-Item delivery/*Setup*.exe).FullName
+          $dest = "$env:RUNNER_TEMP\Toolkit Test ü"
+          $exe = "$dest\Sioni Windows Toolkit Pro.exe"
+          $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LANG=de',('/DIR="' + $dest + '"'))
+          $p = Start-Process $setup -ArgumentList $argsList -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or !(Test-Path $exe)) {throw "Setup $($p.ExitCode)"}
+          if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.0') {throw 'Produktversion'}
+          python -c "from tools.build import probe; from pathlib import Path; probe(Path(r'$dest'))"
+          if ($LASTEXITCODE) {throw 'Installierte Dateien'}
+          $dataDir = "$env:LOCALAPPDATA\Sioni\Windows Toolkit Pro"
+          New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+          '{"language":"de","theme":"dark_gray","surface_mode":"classic"}' | Set-Content -Encoding utf8NoBOM "$dataDir\app_settings.json"
+          'update check' | Set-Content "$dataDir\marker.txt"
+          $old = Start-Process $exe -WorkingDirectory $dest -PassThru
+          function Wait-Toolkit {
+            for ($i=0; $i -lt 60; $i++) {
+              $found = Get-Process -Name 'Sioni Windows Toolkit Pro' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle -eq 'Sioni Windows Toolkit Pro 3' }
+              if ($found) { return $found }
+              Start-Sleep 1
+            }
+            throw 'Kein Hauptfenster'
+          }
+          $before = Wait-Toolkit
+          $p = Start-Process $setup -ArgumentList ($argsList + '/SWTUPDATE=1') -PassThru
+          if (!$p.WaitForExit(110000) -or $p.ExitCode -ne 0) {throw "Update $($p.ExitCode)"}
+          if (!$old.HasExited) {throw 'Vorheriger Prozess noch aktiv'}
+          $after = Wait-Toolkit
+          if ($before.Id -eq $after.Id) {throw 'Kein Neustart'}
+          Write-Host "Neustart bestätigt $($before.Id) -> $($after.Id)"
+          if ((Get-Content "$dataDir\marker.txt") -ne 'update check') {throw 'Datenverlust'}
+          $after.CloseMainWindow() | Out-Null
+  release:
+    needs: setup
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: SWT-Windows
+          path: delivery
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_RUN }}
+      - name: Releasepakete und signierte Metadaten
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$BUILD_COMMIT" HEAD -- app sioni_update installer main.py requirements.txt tools/build.py
+          python tools/check_files.py
+          git archive --format=zip --prefix=Sioni-Windows-Toolkit-Pro-3/ HEAD -o delivery/Sioni_Windows_Toolkit_Pro_3_Quellcode.zip
+          cp release/{catalog,targets,snapshot,timestamp}.json delivery/
+          cd delivery
+          sha256sum * > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: GitHub Release erstellen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v3 --draft --target "$GITHUB_SHA" --title "Sioni Windows Toolkit Pro 3" --notes-file release/notes.md delivery/*
+          gh release edit v3 --draft=false --latest
+  live:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r sioni_update/requirements.txt
+      - run: |
+          for i in 1 2 3; do
+            if python -m tools.check_live_update; then exit 0; fi
+            sleep 15
+          done
+          exit 1
