@@ -1,15 +1,17 @@
 # Sioni Windows Toolkit Pro 3
 
+**[Installer herunterladen (EXE)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Setup_Windows_x64.exe)** · **[Portable Version herunterladen (ZIP)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Portable_Windows_x64.zip)**
+
 Kostenloses Privatprojekt für Windows 10 und 11 (x64). Das Toolkit bündelt 103 Befehle und Hilfen für Diagnose, Wartung und Reparatur. Es zeigt vor dem Start, was ein Befehl tut, welche Rechte er braucht und welche Risiken er hat.
 
-[Downloads auf GitHub](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/latest) · [Fehler melden](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/issues) · [MIT-Lizenz](LICENSE)
+[Alle Downloads und Prüfsummen](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/latest) · [Fehler melden](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/issues) · [MIT-Lizenz](LICENSE)
 
 ## Welche Datei brauche ich?
 
 | Datei | Verwendung |
 | --- | --- |
-| Setup … x64.exe | Normale Installation oder Umstieg von einer älteren Ausgabe |
-| Portable … x64.zip | Vollständig entpacken und die Anwendung starten. Die Datei `portable.flag` neben der EXE belassen. Einstellungen und Protokolle liegen im Unterordner `Data`. |
+| [Setup für Windows x64](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Setup_Windows_x64.exe) | Normale Installation oder Umstieg von einer älteren Ausgabe |
+| [Portable Version (ZIP)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Portable_Windows_x64.zip) | Vollständig entpacken und die Anwendung starten. Die Datei `portable.flag` neben der EXE belassen. Einstellungen und Protokolle liegen im Unterordner `Data`. |
 | Onedir … x64.zip | Entpackte Anwendung mit separaten Bibliotheken, ohne Setup |
 | Portable … x64.exe | Ersatzdatei für das integrierte Portable-Update. Beim ersten Start die ZIP verwenden. |
 
