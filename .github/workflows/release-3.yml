@@ -1,4 +1,4 @@
-name: Veröffentlichung 3.1
+name: Veröffentlichung 3.1.1
 on:
   push:
     branches: [main]
@@ -7,14 +7,14 @@ permissions:
   contents: read
   actions: read
 env:
-  BUILD_RUN: '52548814630'
-  BUILD_COMMIT: '6b5f2a5a02b5c4cecf7b88f938f1c191794a0747'
+  BUILD_RUN: '52565896156'
+  BUILD_COMMIT: '7596276f053370c2840535a87b19204fa6814f4b'
 jobs:
   setup:
     strategy:
       fail-fast: false
       matrix:
-        initial: ['3', '3.1']
+        initial: ['3', '3.1', '3.1.1']
     runs-on: windows-2025
     timeout-minutes: 12
     steps:
@@ -37,12 +37,18 @@ jobs:
           $argsList = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LANG=de',('/DIR="' + $dest + '"'))
           $initial = '${{ matrix.initial }}'
           $previous = $setup
-          $expected = '3.1'
+          $expected = '3.1.1'
           if ($initial -eq '3') {
             $expected = '3.0'
             $previous = Join-Path $env:RUNNER_TEMP 'Previous.exe'
             Invoke-WebRequest 'https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Setup_Windows_x64.exe' -OutFile $previous
             if ((Get-FileHash $previous).Hash -ne 'de26830247e419c276f555f0545cd67cbd12a67a292f62aa55f040e80a5df434') {throw 'Version 3 SHA-256'}
+          }
+          if ($initial -eq '3.1') {
+            $expected = '3.1'
+            $previous = Join-Path $env:RUNNER_TEMP 'Previous31.exe'
+            Invoke-WebRequest 'https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Setup_Windows_x64.exe' -OutFile $previous
+            if ((Get-FileHash $previous).Hash -ne '0a234eec774ca60d3603f99b214b06d1367c94b8d384c8a30a7831f6193c8736') {throw 'Version 3.1 SHA-256'}
           }
           $p = Start-Process $previous -ArgumentList $argsList -Wait -PassThru
           if ($p.ExitCode -ne 0 -or !(Test-Path $exe)) {throw "Setup $($p.ExitCode)"}
@@ -66,15 +72,15 @@ jobs:
           $p = Start-Process $setup -ArgumentList ($argsList + '/SWTUPDATE=1') -PassThru
           if (!$p.WaitForExit(110000) -or $p.ExitCode -ne 0) {throw "Update $($p.ExitCode)"}
           if (!$old.HasExited) {throw 'Vorheriger Prozess noch aktiv'}
-          $after = Wait-Toolkit '3.1'
-          if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.1') {throw 'Updateversion'}
+          $after = Wait-Toolkit '3.1.1'
+          if ((Get-Item $exe).VersionInfo.ProductVersion -ne '3.1.1') {throw 'Updateversion'}
           if ($before.Id -eq $after.Id) {throw 'Kein Neustart'}
           Write-Host "Neustart bestätigt $($before.Id) -> $($after.Id)"
           if ((Get-Content "$dataDir\marker.txt") -ne 'update check') {throw 'Datenverlust'}
           $after.CloseMainWindow() | Out-Null
           if (!$after.WaitForExit(30000)) {throw 'Prozess blieb aktiv'}
           python -c "from tools.build import probe; from pathlib import Path; probe(Path(r'$dest'))"
-          if ($LASTEXITCODE) {throw 'Installation 3.1'}
+          if ($LASTEXITCODE) {throw 'Installation 3.1.1'}
   release:
     needs: setup
     runs-on: ubuntu-latest
@@ -97,7 +103,7 @@ jobs:
           set -euo pipefail
           git diff --exit-code "$BUILD_COMMIT" HEAD -- app sioni_update installer main.py requirements.txt tools/build.py
           python tools/check_files.py
-          git archive --format=zip --prefix=Sioni-Windows-Toolkit-Pro-3.1/ HEAD -o delivery/Sioni_Windows_Toolkit_Pro_3.1_Quellcode.zip
+          git archive --format=zip --prefix=Sioni-Windows-Toolkit-Pro-3.1.1/ HEAD -o delivery/Sioni_Windows_Toolkit_Pro_3.1.1_Quellcode.zip
           cp release/{catalog,targets,snapshot,timestamp}.json delivery/
           cd delivery
           sha256sum * > SHA256SUMS.txt
@@ -107,8 +113,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v3.1 --draft --target "$GITHUB_SHA" --title "Sioni Windows Toolkit Pro 3.1" --notes-file release/notes.md delivery/*
-          gh release edit v3.1 --draft=false --latest
+          gh release create v3.1.1 --draft --target "$GITHUB_SHA" --title "Sioni Windows Toolkit Pro 3.1.1" --notes-file release/notes.md delivery/*
+          gh release edit v3.1.1 --draft=false --latest
   live:
     needs: release
     runs-on: ubuntu-latest
