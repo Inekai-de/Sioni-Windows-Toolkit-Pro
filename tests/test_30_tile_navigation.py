@@ -57,9 +57,9 @@ def test_every_existing_command_remains_reachable_without_automatic_execution(la
         assert w.selected_command_id == card.command_id
         assert w.detail_title.text() == w._command_title(mw.find_command(card.command_id))
         found.add(card.command_id)
-    assert found == {command.id for command in COMMANDS}
+    assert found == {command.id for command in COMMANDS} - {"component_cleanup_resetbase"}
     assert not calls
-    assert len(w.tile_shell.command_cards) == len(COMMANDS)
+    assert len(w.tile_shell.command_cards) == len(COMMANDS) - 1
 
 
 def test_card_selection_uses_existing_execute_and_terminal_controls(layout_window, monkeypatch):
@@ -219,7 +219,7 @@ def test_production_acceptance_uses_the_visible_top_navigation(layout_window):
     w, app = layout_window
     report = {"checks": []}
     rows = prepare_main_command_view(w, app, id_role=mw.ID_ROLE, exceptions=[], report=report)
-    assert len(rows) == 103
+    assert len(rows) == 102
     assert w.tile_shell.page == "commands"
     assert w.tile_shell.list_toggle.isChecked()
     assert w.command_tree.isVisible()

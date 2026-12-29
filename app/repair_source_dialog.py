@@ -207,7 +207,7 @@ class RepairSourceDialog(QDialog):
 
     def _update_ready(self, *_args) -> None:
         automatic=self.mode.currentData()=='auto'
-        ready=automatic or (self.details is not None and not self.blocked and (not self.warnings or self.ack.isChecked()))
+        ready=automatic or (self.details is not None and not self.blocked and not self.warnings)
         self.ack_row.setVisible(not automatic and bool(self.warnings) and not self.blocked)
         self.next.setEnabled(ready and self.worker is None)
         self.inspect.setEnabled(bool(self.file.text()) and self.worker is None)

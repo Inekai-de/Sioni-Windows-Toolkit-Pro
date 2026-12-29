@@ -23,7 +23,7 @@ CLEAN = 'Windows Resource Protection did not find any integrity violations.'
     ('sfc_scannow', CLEAN, 0, 'success', None),
     ('sfc_scannow', CLEAN, -1, 'error', None),
     ('sfc_scannow', CLEAN, 5, 'error', None),
-    ('sfc_scannow', 'Windows Resource Protection found corrupt files but was unable to fix some of them.', 0, 'warning', 'dism_restorehealth'),
+    ('sfc_scannow', 'Windows Resource Protection found corrupt files but was unable to fix some of them.', 0, 'warning', 'dism_scanhealth'),
     ('chkdsk_scan', 'Errors found.\n0 KB in bad sectors', 0, 'warning', 'chkdsk_f_terminal'),
     ('chkdsk_scan', '0 KB in bad sectors', 0, 'success', None),
     ('chkdsk_scan', 'Windows has made corrections.\nNo further action is required.', 0, 'warning', None),

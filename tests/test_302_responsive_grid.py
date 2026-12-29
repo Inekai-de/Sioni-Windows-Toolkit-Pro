@@ -87,6 +87,6 @@ def test_table_mode_uses_the_same_outer_scrollbar(layout_window):
     w.tile_shell.list_action.trigger()
     QTest.qWait(120)
     assert w.command_tree.isVisible()
-    assert w.command_tree.topLevelItemCount() == 103
+    assert w.command_tree.topLevelItemCount() == 102
     assert w.command_tree.verticalScrollBar().maximum() == 0
     assert len(visible_bars(w)) == 1

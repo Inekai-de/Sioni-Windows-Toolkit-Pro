@@ -1,0 +1,110 @@
+{
+  "methods": {
+    "_spec_visible_for_mode": {
+      "before": "ddba3726ff69da489fca52ab3c88d77dfaeed6b7ec0fb3089de0e8f2c72a8624",
+      "after": "f8fc84ad2b64fd426f1575e6c48c16c07fb2348f7382a4bc965b613dfff0da87"
+    },
+    "_run_selected_terminal": {
+      "before": "f5a5ef8389c2d03f7cef6de7dacb1965469c6a212991133aa384928b21d472a3",
+      "after": "eb605d552f04e496c110184539c50040e4012b8ede87e5929daede7f377a1e11"
+    },
+    "_start_terminal_command": {
+      "before": "939e9a86bde272812d672670857fd5302e4a824144aad2c4af285830f5c0e488",
+      "after": "fa3dc74b59ff194b60f6fa5f98e85afa3d11a7c50aa61a9f2276a573fc6a3785"
+    },
+    "copy_command": {
+      "before": "c8c045f09a119c0b52bd10f0a107dd061983f6e347a8d227e8bb7bf3402882eb",
+      "after": "f556e1e88e492daf2a503c3379236fc0c974e6af2dfd61e5da56dfadd642c314"
+    },
+    "show_preflight_for_selected": {
+      "before": "cd6c753131476d656a8acc8c31bc0f9be379de61d654e8cb883f68ea549f125f",
+      "after": "5d0d0a140bd9033a1086c7cffd771c58507bc3d0ea4a413da52c6dcbfef2578b"
+    },
+    "_start_command_preparation": {
+      "before": "96a8588798d2fdabb7bdfde236c16da2d74bc586bfce5183aa5ba78ecb26667e",
+      "after": "979e11abf163d92d8d0a6eaba42bc8a4ed9ba82198008b4e104fd1da80e485f6"
+    },
+    "_command_preparation_finished": {
+      "before": "753fcbee4b4a1e402575e99e6d5e2ebb2ce628a75dfd92f3a4aa804a5b4d1e77",
+      "after": "8c5549e2ccdb9a753fe3a3f65ef9807071d6638bcb67c804935265a70b0f40e9"
+    },
+    "handle_run": {
+      "before": "910d3a7021199986e1a0f6cdb80e2bed4e3763c017eb43e1b6a236ff984d7ddf",
+      "after": "023b7508b68d3d9145999730518f2c9f54f18fbeefd531b0c08805f894aa518b"
+    },
+    "_run_graphics_reset_helper": {
+      "before": "c7d953e2b82f254c88fb0ed7b9778d912ac334351640f750ecc009b577149f1b",
+      "after": "da7320c3241818dd063fa4ebad6b5c256b844e6131295ed76dda83b72ef3ebdb"
+    },
+    "_run_clipboard_clear_helper": {
+      "before": "f3387fd6ecd37d6cbf76680295ba1f91d73051123740c0c4a771845ca7c671eb",
+      "after": "a584b2cedb452dad096b054f0040ffc6751e9d4bbec7c1bc531c762372631a81"
+    }
+  },
+  "files": {
+    "app/app_info.py": {
+      "before": "7b5a31c6357d0d0b51f1ad6a8ead48ec9e31f4a2d1ee57abd790e20f1af0a5ac",
+      "after": "1e3b54b0d13c9cce8ae1fb4dedd45c9584320fcb08bd0c49931a7b6b5c69b994"
+    },
+    "app/assets/runtime_audit_manifest.json": {
+      "before": "8a47273686267a456b042dcdda2a895358f93c6393e39d39afea2c854e6dafd0",
+      "after": "7b00f0f78c05a2d25f1c2a2c53e68449e8b29413e314879942e4d899ac9c3754"
+    },
+    "app/assistant_advisor.py": {
+      "before": "891082717696ba2c2c802a925905dc8923359f6c4539294b25bc6a7a72f7f19d",
+      "after": "7d2989e8ab6f4989df4f2d429970816cff89c3f8f68cbc968f06c1837917c18f"
+    },
+    "app/command_catalog.py": {
+      "before": "c0e5b06c084d7c97ca05c9bf6f69229a87d59f60b39cd95e01df31bc251a38ea",
+      "after": "a5d755fbd6b4097ec57aba12e1e0909ad0f338732276fd35db844de740f619e3"
+    },
+    "app/locales/de.json": {
+      "before": "4bad64093bd6b1099281f1f2f3f1a9c5e48e06a891fb6d5f78fc0b3bbceb8a9d",
+      "after": "1bd81f26257ad4c95e9b37d160d8031529c26b417c915c34da8af29763115a58"
+    },
+    "app/locales/en.json": {
+      "before": "0f134629c48ca16418f61e6fcf3ce53318d319d84b72cca1db26f3e8ca43e819",
+      "after": "5e9104af067a2bfaaf3b2e9221300a8f2d8ea57836dcbbe09544bb03b396a945"
+    },
+    "app/locales/es.json": {
+      "before": "19719b67922cfcaac11685cf6f902eb378f281624e4d2293291748eea7d5234b",
+      "after": "f7c05916887cf0743ff77bb2cdc5d3373e804b72b3293dc96f4ecb13e479130c"
+    },
+    "app/locales/fr.json": {
+      "before": "b6ce958c1de81411708970c922d65fd37b0fd8feb184aa32cd74418b10312ebc",
+      "after": "8aa63d1b7c2148637601b33a6a0ab3cae9c0a1c56f3d287c0e063c675d10c384"
+    },
+    "app/locales/it.json": {
+      "before": "108f26a7820f108913cfad90fdfe90587bcec301006e3279a742f72596290d71",
+      "after": "89a649fd78721d2015c66ee281316640c91712dfc4db82b244c08a6f4324b4c2"
+    },
+    "app/locales/pt.json": {
+      "before": "472eedb32bf45662e0f6bf5c3773fa9a8a7d6f5037cd037fdee321135f4d752c",
+      "after": "d4789574397bf116b72b85e342de5d27f707ae8abd63b593e74236fd8320230e"
+    },
+    "app/output_analysis.py": {
+      "before": "6d8fb2c2da464a92932099830203cad276763395bfc302409b8a149a03d132b2",
+      "after": "58a7b239a4e3ca723a779c6002daa3bbe938969f3ba3d41ae9556a0f401bcd22"
+    },
+    "app/preflight.py": {
+      "before": "d27023349cfe541ae8c7be51f265895bd9a572ae389995ac12f3910d6d5f182d",
+      "after": "6b337bc487a7bee750c3a1fea46cccd50e0d4bc9e3ef925dd80bc2e7e3bdd3c2"
+    },
+    "app/process_runner.py": {
+      "before": "70f31f6eebc2c170c330fba9246e60270ba703a47b57e96f9310611a1a9c4741",
+      "after": "9dacfa1867095bc2281cdc1e349a0a25d72577d87d63aec8e0462a960a41e445"
+    },
+    "app/repair_source.py": {
+      "before": "392d361ec97d4a71c6bb441273ef9744640347e910489845e24b34262a920a48",
+      "after": "d8b349e09245e5e3bb646aab036207281ddc569835d3129bd4f31a75c1b1a9ae"
+    },
+    "app/repair_source_dialog.py": {
+      "before": "f27fe2df707a2b12cf7036953eb09e3587a7e4b300717bad4e7e0a18d3cbb05f",
+      "after": "50b4cb01ea4048aebb6759a767ab5c844cc49542f15c9b78757d55a6f29e1233"
+    },
+    "app/restore_points.py": {
+      "before": "2e280ff426c1da9d80e4edf0dc38a943d3ee8e47bf70dd8c623224150ed511c3",
+      "after": "f60523b8d906076be26c7ac054e727be8cc307eb4b9562755529378154e64374"
+    }
+  }
+}

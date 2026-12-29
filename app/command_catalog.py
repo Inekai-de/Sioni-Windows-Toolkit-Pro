@@ -175,7 +175,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "CHKDSK /scan prüft das Dateisystem im laufenden Windows. Der Befehl repariert nicht alles sofort, "
             "liefert aber eine gute erste Einschätzung, ob Dateisystemfehler vorliegen."
         ),
-        commands=("chkdsk C: /scan",),
+        commands=("chkdsk C:",),
         risk="niedrig",
         estimated_time="wenige Minuten",
         when_to_use="Bei Explorer-Hängern, merkwürdigen Dateifehlern, Abstürzen beim Zugriff auf Dateien oder nach harten Neustarts.",
@@ -286,7 +286,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "DISM /Online /Cleanup-Image /RestoreHealth",
             "sfc /scannow",
         ),
-        risk="mittel",
+        risk="hoch",
         estimated_time="20 bis 90 Minuten",
         when_to_use="Bei Updateproblemen, die durch normale Toolkit Pro nicht verschwinden.",
         notes=("Nach Abschluss neu starten und Windows Update erneut suchen lassen.",),
@@ -397,7 +397,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         description=(
             "Reset-AppxPackage setzt das Store-Paket zurück. Das ist stärker als wsreset, aber noch gezielt auf den Store begrenzt."
         ),
-        commands=("Get-AppxPackage Microsoft.WindowsStore | Reset-AppxPackage",),
+        commands=("$ErrorActionPreference='Stop'; $p=Get-AppxPackage Microsoft.WindowsStore; if (!$p) { throw 'Store not found' }; $p | Reset-AppxPackage",),
         shell="powershell",
         risk="mittel",
         estimated_time="wenige Minuten",
@@ -412,7 +412,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Dieser PowerShell-Befehl versucht, vorhandene AppX-Manifestdateien neu zu registrieren. Das kann bei beschädigten Store-/App-Registrierungen helfen, "
             "ist aber deutlich breiter als ein Store-Reset und kein offizieller Universalschritt für jedes App-Problem."
         ),
-        commands=("Get-AppxPackage -AllUsers | Foreach {Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppXManifest.xml\"}",),
+        commands=("$ErrorActionPreference='Stop'; Get-AppxPackage -AllUsers | Foreach {Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppXManifest.xml\"}",),
         shell="powershell",
         risk="hoch",
         estimated_time="mehrere Minuten",
@@ -459,7 +459,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         description=(
             "Dieser Befehl startet Windows neu und öffnet die erweiterten Startoptionen. Dort erreichst du Starthilfe, Eingabeaufforderung, Systemwiederherstellung und weitere Reparaturpfade."
         ),
-        commands=("shutdown /r /o /f /t 0",),
+        commands=("shutdown /r /o /t 0",),
         run_mode="terminal",
         risk="mittel",
         estimated_time="Neustart sofort",
@@ -1156,7 +1156,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "$names=@($adapters | Select-Object -ExpandProperty Name); "
             "Write-Host ('Netzwerkadapter werden neu gestartet: ' + ($names -join ', ')); "
             "$adapters | Restart-NetAdapter -Confirm:$false -ErrorAction Stop; Start-Sleep -Seconds 2; "
-            "Get-NetAdapter -Physical | Where-Object { $names -contains $_.Name } | Select-Object Name,InterfaceDescription,Status",
+            "$up=@(Get-NetAdapter -Physical | Where-Object { $names -contains $_.Name -and $_.Status -eq 'Up' }); if ($up.Count -ne $names.Count) { throw 'Adapter status' }; $up | Select-Object Name,InterfaceDescription,Status",
         ),
         shell="powershell",
         run_mode="capture",
@@ -1669,7 +1669,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Optimize-Volume -Analyze prüft Volumes und meldet, ob eine Optimierung sinnvoll erscheint. "
             "Dieser Eintrag führt noch keine Defragmentierung oder ReTrim-Optimierung aus."
         ),
-        commands=("Get-Volume | Where-Object DriveLetter | ForEach-Object { Optimize-Volume -DriveLetter $_.DriveLetter -Analyze -Verbose }",),
+        commands=("$ErrorActionPreference='Stop'; Get-Volume | Where-Object DriveLetter | ForEach-Object { Optimize-Volume -DriveLetter $_.DriveLetter -Analyze -Verbose }",),
         shell="powershell",
         run_mode="terminal",
         admin_required=True,
@@ -1690,9 +1690,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Optimize-Volume optimiert erkannte Volumes über Windows-Bordmittel. Windows behandelt SSDs und HDDs unterschiedlich; "
             "SSDs werden nicht wie klassische Festplatten stumpf defragmentiert."
         ),
-        commands=("Get-Volume | Where-Object DriveLetter | ForEach-Object { Optimize-Volume -DriveLetter $_.DriveLetter -Verbose }",),
+        commands=("$ErrorActionPreference='Stop'; Get-Volume | Where-Object DriveLetter | ForEach-Object { Optimize-Volume -DriveLetter $_.DriveLetter -Verbose }",),
         shell="powershell",
-        run_mode="terminal",
+        run_mode="capture",
         admin_required=True,
         risk="mittel",
         estimated_time="mehrere Minuten bis länger",
@@ -1737,9 +1737,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "Dieser Experteneintrag exportiert Windows-Ereignisprotokolle zuerst als EVTX-Dateien in einen Zeitstempelordner. "
             "Nur Protokolle, deren Export erfolgreich war, werden anschließend mit wevtutil cl geleert."
         ),
-        commands=(f"$stamp=Get-Date -Format 'yyyyMMdd_HHmmss'; $base={_powershell_path_literal(EVENTLOG_BACKUP_CLEAR_DIR)}; $dir=Join-Path $base $stamp; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $exported=@(); foreach($name in (wevtutil el)){{ $safe=$name -replace '[^a-zA-Z0-9_.-]', '_'; $target=Join-Path $dir ($safe + '.evtx'); try {{ wevtutil epl $name $target /ow:true; $exported += $name; Write-Host ('BACKUP OK: ' + $name) }} catch {{ Write-Host ('BACKUP FEHLER: ' + $name + ' - ' + $_.Exception.Message) }} }}; Write-Host ('Gesicherte Protokolle: ' + $exported.Count); Write-Host 'Es werden nur erfolgreich exportierte Protokolle geleert.'; foreach($name in $exported){{ try {{ wevtutil cl $name; Write-Host ('GELEERT: ' + $name) }} catch {{ Write-Host ('LEEREN FEHLER: ' + $name + ' - ' + $_.Exception.Message) }} }}; Write-Host ('Exportordner: ' + $dir); Start-Process explorer.exe $dir",),
+        commands=(f"$stamp=Get-Date -Format 'yyyyMMdd_HHmmss'; $base={_powershell_path_literal(EVENTLOG_BACKUP_CLEAR_DIR)}; $dir=Join-Path $base $stamp; New-Item -ItemType Directory -Force -Path $dir | Out-Null; $exported=@(); foreach($name in (wevtutil el)){{ $safe=$name -replace '[^a-zA-Z0-9_.-]', '_'; $target=Join-Path $dir ($safe + '.evtx'); try {{ wevtutil epl $name $target /ow:false; if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $target -PathType Leaf) -or (Get-Item -LiteralPath $target).Length -le 0) {{ throw 'EVTX backup failed' }}; wevtutil gli $target /lf:true | Out-Null; if ($LASTEXITCODE -ne 0) {{ throw 'EVTX validation failed' }}; $exported += $name; Write-Host ('BACKUP OK: ' + $name) }} catch {{ throw ('BACKUP FEHLER: ' + $name + ' - ' + $_.Exception.Message) }} }}; Write-Host ('Gesicherte Protokolle: ' + $exported.Count); Write-Host 'Es werden nur erfolgreich exportierte Protokolle geleert.'; foreach($name in $exported){{ try {{ wevtutil cl $name; if ($LASTEXITCODE -ne 0) {{ throw 'Windows error' }}; Write-Host ('GELEERT: ' + $name) }} catch {{ throw ('LEEREN FEHLER: ' + $name + ' - ' + $_.Exception.Message) }} }}; Write-Host ('Exportordner: ' + $dir); Start-Process explorer.exe $dir",),
         shell="powershell",
-        run_mode="terminal",
+        run_mode="capture",
         admin_required=True,
         risk="hoch",
         estimated_time="mehrere Minuten",

@@ -67,6 +67,32 @@ def _t(translator: Any, key: str, default: str = "", **values: object) -> str:
         return default or key
 
 
+from PySide6.QtCore import QThread
+from . import repair_safety as safety
+
+
+class _SafetyCheck(QThread):
+    """Hold the runner until the worker has exited, also during cancellation."""
+    def __init__(self, owner, phase):
+        super().__init__(owner)
+        self.cid = owner.spec.id
+        self.phase = phase
+        self.result = False, 'unconfirmed'
+
+    def run(self):
+        try:
+            if self.phase == 'after':
+                self.result = safety.verify(self.cid)
+            else:
+                from .preflight import _pending_reboot
+                pending, detail = _pending_reboot()
+                reason = safety.block_reason(self.cid, pending is True or
+                    (pending is None and not detail.startswith('Nur PendingFileRenameOperations')), fast=True)
+                self.result = not reason, reason
+        except Exception as exc:
+            self.result = False, type(exc).__name__
+
+
 class RunnerHandle(QObject):
     """Non-blocking command runner based on QProcess.
 
@@ -114,12 +140,50 @@ class RunnerHandle(QObject):
         self._released_process_ids.clear()
         self._completed = False
         self._finish_pending_code = None
+        self._audited = False
+        if self.spec.id == safety.DISABLED:
+            self._finish_with_recovery(-1)
+            return
+        if is_windows() and safety.needs_check(self.spec.id):
+            self._safety_probe("before")
+            return
+        self._begin_run()
+
+    def _safety_probe(self, phase):
+        self._helper_pending = True
+        self._probe = _SafetyCheck(self, phase)
+        self._probe.finished.connect(self._probe_finished)
+        self.output.emit("[Safety] " + phase + " …\n")
+        self._probe.start()
+
+    def _probe_finished(self):
+        self._helper_pending = False
+        ok, detail = self._probe.result
+        if self._probe.phase == 'before':
+            if not ok or self._cancel_requested:
+                self.output.emit("[STOP] " + detail + "\n")
+                self._finish_with_recovery(-1)
+            else:
+                self._begin_run()
+            return
+        self.output.emit(("[CHECK FAILED] " if ok is False else "[CHECK] ") + detail + "\n")
+        self._complete(-1 if self._cancel_requested else (1 if ok is False else 0), detail, ok)
+
+    def _begin_run(self):
         source = source_for(self.spec)
         if source is not None:
             try:
                 source.validate()
             except SourceError as exc:
                 self.output.emit(_t(self._translator, "repair_source." + exc.key, "Die Reparaturquelle ist nicht mehr verfügbar. Bitte erneut prüfen.") + "\n")
+                self._finish_with_recovery(-1)
+                return
+        if is_windows() and self.spec.id not in safety.DIAGNOSTICS:
+            try:
+                safety.record(self.spec.id, "started", source_index=source.index if source else None)
+                self._audited = True
+            except OSError as exc:
+                self.output.emit("[STOP] " + str(exc) + "\n")
                 self._finish_with_recovery(-1)
                 return
         if is_windows() and self.spec.id in RESET_IDS:
@@ -173,7 +237,7 @@ class RunnerHandle(QObject):
             self._emit_final_result(True)
             return
         self.output.emit(_t(self._translator, "runner.service_recovering", "Dienstwiederherstellung wird geprüft; bitte die App noch nicht beenden.") + "\n")
-        guard.restore(aborted=self._cancel_requested or code < 0, callback=self._emit_final_result)
+        guard.restore(aborted=self._cancel_requested or code != 0, callback=self._emit_final_result)
 
     def _emit_final_result(self, recovered: bool) -> None:
         if self._completed:
@@ -183,6 +247,19 @@ class RunnerHandle(QObject):
             self.output.emit(_t(self._translator, "runner.service_incomplete", "Dienstwiederherstellung unvollständig. Details stehen im Protokoll; kein vollständiger Erfolg.") + "\n")
             if code == 0:
                 code = 1
+        if code == 0 and getattr(self, "_audited", False) and safety.needs_check(self.spec.id):
+            self._safety_probe("after")
+            return
+        self._complete(code, "exit" if recovered else "service recovery incomplete", None)
+
+    def _complete(self, code, detail, verified):
+        if getattr(self, "_audited", False):
+            event = "failed" if code else ("verified" if verified else "exit_only")
+            try:
+                safety.record(self.spec.id, event, code=code, check=detail)
+            except OSError as exc:
+                self.output.emit("[AUDIT ERROR] " + str(exc) + "\n")
+                code = -1
         self._completed = True
         self.finished.emit(code)
 
@@ -236,7 +313,12 @@ class RunnerHandle(QObject):
         except SourceError as exc:
             raise ValueError(_t(self._translator, "repair_source." + exc.key, "Die Reparaturquelle ist nicht mehr verfügbar. Bitte erneut prüfen.") + ("\n" + exc.detail if exc.detail else "")) from exc
         if local_args is not None:
-            return system_tool("dism"), local_args
+            return system_tool("dism"), ["/English", *local_args]
+        if is_windows() and command.split()[0].casefold() in {"sfc", "dism"}:
+            tool, *args = command.split()
+            if tool.lower() == 'dism':
+                args.insert(0, '/English')
+            return system_tool(tool.lower()), args
         if self._service_guard is not None:
             parsed = net_service_command(command)
             if parsed is not None:
@@ -247,16 +329,17 @@ class RunnerHandle(QObject):
                 return system_tool("sfc"), ["/scannow"]
             return system_tool("cmd"), ["/d", "/s", "/c", command]
         if self.spec.shell == "powershell":
-            return "powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command]
-        if self.spec.shell == "external":
-            return "cmd.exe", ["/d", "/s", "/c", command]
-        return "cmd.exe", ["/d", "/s", "/c", command]
+            return (system_tool("powershell") if is_windows() else "powershell.exe"), ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command]
+        return (system_tool("cmd") if is_windows() else "cmd.exe"), ["/d", "/s", "/c", command]
 
     def _start_next(self) -> None:
         if self._cancel_requested:
             self._finish_with_recovery(-1)
             return
 
+        if self._last_code != 0:
+            self._finish_with_recovery(self._last_code)
+            return
         if self._index >= len(self.spec.commands):
             self._finish_with_recovery(self._last_code)
             return
@@ -279,6 +362,13 @@ class RunnerHandle(QObject):
         self._launch_failed = False
         self._interaction_tail = ""
         self._confirmation_sent = False
+        if getattr(self, "_audited", False):
+            try:
+                safety.record(self.spec.id, "step", index=self._index, command_line=command)
+            except OSError as exc:
+                self.output.emit("[STOP] " + str(exc) + "\n")
+                self._finish_with_recovery(-1)
+                return
         self.started.emit(command)
         self.output.emit(f"\n> {command}\n")
 
@@ -528,6 +618,18 @@ class RunnerHandle(QObject):
             )
             step_code = -1 if exit_code == 0 else int(exit_code)
         step_output = "".join(self._step_output_parts)
+        if step_code == 0 and "/restorehealth" in command.casefold():
+            from .output_analysis import analyze_command_output
+            from .command_catalog import find_command
+            result = analyze_command_output(find_command("dism_restorehealth"), step_output, 0, admin_state=True)
+            if "DISM success" not in result.matched:
+                self.output.emit("[STOP] DISM RestoreHealth: " + result.title + "\n")
+                step_code = 1
+        if getattr(self, "_audited", False):
+            try:
+                safety.record(self.spec.id, "step_end", index=self._index, code=step_code, exit_code=exit_code)
+            except OSError:
+                step_code = -1
         self._last_code = aggregate_command_exit_code(self._last_code, command, step_code, step_output)
         self.output.emit(f"[Exitcode: {step_code}]\n")
         self._release_process(process)

@@ -269,22 +269,29 @@ def compatibility_issues(details: ImageDetails, target: dict) -> tuple[bool, tup
     if source_arch != target_arch:
         return True, ('architecture_mismatch',)
     warnings = []
-    version = re.match(r'^(\d+)\.(\d+)\.(\d+)', details.version)
+    version = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)(?:\.\d+)?', details.version)
     if version is None:
         warnings.append('version_unknown')
     else:
         major, minor, build = map(int, version.groups())
         if (major,minor) != (10,0):
             return True, ('version_mismatch',)
-        target_build = int(target.get('build',0))
-        if build != target_build:
+        try:
+            target_build = int(target.get('build',0))
+            revision = int(target.get('revision',0))
+        except (TypeError, ValueError):
+            return True, ('version_unknown',)
+        families = ({18362,18363}, set(range(19041,19046)), {22621,22631}, {26100,26200,26300})
+        if build < 10240 or (build != target_build and not any({build,target_build} <= f for f in families)):
             warnings.append('build_mismatch')
-        elif details.revision < int(target.get('revision',0)):
+        if not details.revision or revision <= 0:
+            warnings.append('version_unknown')
+        elif details.revision < revision:
             warnings.append('source_older')
     if not details.edition or details.edition.casefold() != str(target.get('edition','')).casefold():
         warnings.append('edition_mismatch')
-    installed = {str(x).casefold() for x in target.get('languages',[])}
+    installed = {str(x).casefold() for x in (target.get('languages') or []) if x}
     provided = {x.casefold() for x in details.languages}
     if not installed or not provided or not installed.issubset(provided):
         warnings.append('language_mismatch')
-    return False, tuple(warnings)
+    return bool(warnings), tuple(warnings)

@@ -102,7 +102,7 @@ def advise_next_step(
                 "success",
                 _tr(translator, "advisor.sfc_after_dism.title", "SFC nach DISM ausführen"),
                 _tr(translator, "advisor.sfc_after_dism.message", "DISM wurde erfolgreich beendet. Als nächstes sollte SFC die Systemdateien prüfen und reparieren."),
-                "sfc_scannow",
+                "sfc_verifyonly",
                 _tr(translator, "advisor.sfc_after_dism.reason", "DISM repariert die Quelle, SFC repariert daraus konkrete Systemdateien."),
             )
         if "quelle" in blob or "0x800f" in blob or "wsus" in blob:
@@ -136,7 +136,7 @@ def advise_next_step(
                 "warning",
                 _tr(translator, "advisor.dism_before_sfc.title", "DISM vor erneutem SFC-Lauf empfohlen"),
                 _tr(translator, "advisor.dism_before_sfc.message", "SFC konnte nicht alles reparieren. Repariere zuerst den Komponentenstore mit DISM und starte danach SFC erneut."),
-                "dism_restorehealth",
+                "dism_scanhealth",
                 _tr(translator, "advisor.dism_before_sfc.reason", "Das ist die klassische Reihenfolge bei nicht vollständig reparierbaren SFC-Funden."),
             )
 

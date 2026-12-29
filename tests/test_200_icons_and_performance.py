@@ -106,7 +106,7 @@ def test_existing_icons_switch_color_without_recreating_widgets(window, theme, d
     w.set_theme('light')
     app.processEvents()
     assert any(c.blue() > c.red() + 40 for c in colors(current_icons()[0], dpr))
-    assert w.command_tree.topLevelItemCount() == 103
+    assert w.command_tree.topLevelItemCount() == 102
 
 
 @pytest.mark.parametrize('theme', mw.THEME_OPTIONS)
@@ -143,7 +143,7 @@ def test_fallback_selection_renders_details_once_and_keeps_selected_id(window, m
     assert w.command_tree.topLevelItemCount() == 0
     assert w.selected_command_id is None
     w.search.clear()
-    assert w.command_tree.topLevelItemCount() == 103
+    assert w.command_tree.topLevelItemCount() == 102
     assert w.runner is None
 
 

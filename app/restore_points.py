@@ -32,7 +32,7 @@ def should_offer_restore_point(spec: CommandSpec) -> bool:
         return False
     recommended_ids = {
         "dism_restorehealth",
-        "dism_startcomponentcleanup",
+        "component_cleanup",
         "sfc_scannow",
         "standard_repair_sequence",
         "chkdsk_f_terminal",
@@ -41,7 +41,7 @@ def should_offer_restore_point(spec: CommandSpec) -> bool:
         "update_repair_sequence",
         "store_reset_package",
         "apps_register_all",
-        "systemreset",
+        "system_reset",
     }
     return spec.id in recommended_ids
 

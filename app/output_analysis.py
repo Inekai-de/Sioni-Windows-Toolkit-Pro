@@ -261,7 +261,7 @@ def _analyze_dism_output(command_blob: str, text: str, code: int) -> OutputAnaly
             "DISM: Komponentenstore reparierbar",
             "warning",
             "DISM hat eine reparierbare Beschädigung des Komponentenstores erkannt.",
-            "DISM RestoreHealth ausführen. Danach SFC /scannow starten und Windows neu starten.",
+            "DISM /RestoreHealth",
             ("DISM repairable",),
         )
 
@@ -279,7 +279,7 @@ def _analyze_dism_output(command_blob: str, text: str, code: int) -> OutputAnaly
             "DISM: erfolgreich abgeschlossen",
             "success",
             "DISM meldet einen erfolgreichen Abschluss.",
-            "Als nächsten Schritt SFC Systemdateien reparieren ausführen und danach Windows neu starten.",
+            "SFC /verifyonly",
             ("DISM success",),
         )
     return None

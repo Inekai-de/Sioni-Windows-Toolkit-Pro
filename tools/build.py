@@ -14,7 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "Sioni Windows Toolkit Pro"
 EXE = NAME + ".exe"
-PREFIX = "Sioni_Windows_Toolkit_Pro_3_"
+PREFIX = "Sioni_Windows_Toolkit_Pro_3.1_"
 OUT = ROOT / "delivery"
 
 
@@ -92,7 +92,7 @@ def main():
             if z.testzip() or EXE not in z.namelist() or ("portable.flag" in z.namelist()) != (mode=="onefile"):
                 raise RuntimeError("Invalid archive")
         if mode == "onedir":
-            run(os.environ["ISCC"], "installer/Sioni_Windows_Toolkit_Pro_3_0.iss")
+            run(os.environ["ISCC"], "installer/Sioni_Windows_Toolkit_Pro_3_1.iss")
             shutil.copy(Path("dist_installer")/(PREFIX+"Setup_Windows_x64.exe"), OUT)
     for file in sorted(OUT.iterdir()):
         with file.open("rb") as stream:

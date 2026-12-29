@@ -754,6 +754,8 @@ def polish_dialog_button(button: QPushButton, icon: QIcon | None = None, object_
 # bleibt einzeln sichtbar und einzeln startbar. Diese Definition war im
 # Früher fehlte ASSISTANT_FLOWS zeitweise, wodurch Menü und Dashboard-Button beim Öffnen
 # des Assistenten mit NameError auf ASSISTANT_FLOWS abbrechen konnten.
+from . import repair_safety as safety
+
 ASSISTANT_FLOWS = [
     {
         "id": "first_diagnosis",
@@ -773,6 +775,7 @@ ASSISTANT_FLOWS = [
         "description": "",
         "steps": [
             ("dism_scanhealth", ""),
+            ("sfc_verifyonly", ""),
             ("dism_restorehealth", ""),
             ("sfc_scannow", ""),
             ("component_analyze", ""),
@@ -785,10 +788,11 @@ ASSISTANT_FLOWS = [
         "title": "",
         "description": "",
         "steps": [
-            ("update_reset", ""),
+            ("dism_scanhealth", ""),
+            ("sfc_verifyonly", ""),
             ("dism_restorehealth", ""),
             ("sfc_scannow", ""),
-            ("update_repair_sequence", ""),
+            ("component_analyze", ""),
             ("plain_restart", ""),
             ("windows_repair_install", ""),
         ],
@@ -811,6 +815,7 @@ ASSISTANT_FLOWS = [
         "title": "",
         "description": "",
         "steps": [
+            ("sfc_verifyonly", ""),
             ("store_wsreset", ""),
             ("store_reset_package", ""),
             ("apps_register_all", ""),
@@ -833,6 +838,7 @@ ASSISTANT_FLOWS = [
         "title": "",
         "description": "",
         "steps": [
+            ("systeminfo", ""),
             ("advanced_startup", ""),
             ("rstrui", ""),
             ("bootrec_classic", ""),
@@ -5749,7 +5755,7 @@ class RepairAssistantDialog(LocalizedDialogMixin, QDialog):
         for command_id, _purpose in self.selected_flow["steps"]:
             data = self.main.assistant_step_results.get(command_id)
             level = str(data.get("analysis_level", "")) if data else ""
-            if level == "success":
+            if data or command_id not in safety.DIAGNOSTICS:
                 continue
             spec = find_command(command_id)
             if spec and spec.run_mode != "copy_only":
@@ -13761,6 +13767,8 @@ class MainWindow(QMainWindow):
         return not needle or needle in self._command_search_text(spec) or alias_matches(spec.id, needle, self._translator)
 
     def _spec_visible_for_mode(self, spec: CommandSpec) -> bool:
+        if spec.id == safety.DISABLED:
+            return False
         if spec.category == "Erweiterte Wartung":
             return self._advanced_maintenance_visible()
         if getattr(self, "ui_mode", UI_MODE_BEGINNER) == UI_MODE_EXPERT:
@@ -14365,7 +14373,7 @@ class MainWindow(QMainWindow):
             return
         if not self._check_command_prerequisites(spec):
             return
-        if len(spec.commands) > 1:
+        if spec.id not in safety.DIAGNOSTICS or len(spec.commands) > 1:
             # A separate shell per command races repairs and bypasses recovery.
             # Use the same ordered runner, preflight and service guard as Execute.
             self.append_output(self._tr("terminal.sequence_controlled", "Diese Befehlsfolge läuft Schritt für Schritt in der App. Hier bleiben Vorprüfung, Abbruch und Dienstwiederherstellung verfügbar."))
@@ -14419,6 +14427,9 @@ class MainWindow(QMainWindow):
                     source.validate()
                 except SourceError as exc:
                     raise ValueError(self._tr("repair_source." + exc.key, "Die Reparaturquelle ist nicht mehr verfügbar. Bitte erneut prüfen.")) from exc
+            if safety.needs_check(spec.id) and safety.retry_blocked(spec.id):
+                raise ValueError("24 h · " + self._tr("safety31.external", "Ergebnis extern prüfen."))
+            safety.record(spec.id, "external", verification="manual")
             for cmd in spec.commands:
                 self.logger.log_command_start(spec.title, cmd)
                 if source is not None:
@@ -14436,6 +14447,8 @@ class MainWindow(QMainWindow):
             self.set_status_message(self._tr("command.start_failed", "Start fehlgeschlagen"))
             QMessageBox.critical(self, self._tr("tool.start_failed", "Werkzeug konnte nicht gestartet werden"), str(exc))
             return
+        if spec.id not in safety.DIAGNOSTICS:
+            self.append_output(self._tr("safety31.external", "Ergebnis extern prüfen."))
         self.set_command_status(self._tr("terminal.started_command", "Terminal gestartet: {title}", title=self._command_title(spec)), "running")
         self.set_status_message(self._tr("terminal.started", "Terminal gestartet"))
 
@@ -14738,6 +14751,8 @@ class MainWindow(QMainWindow):
         return "\n".join(_safe_text_list(spec.commands))
 
     def copy_command(self, command_id: str) -> None:
+        if command_id == safety.DISABLED:
+            return
         spec = find_command(command_id)
         if not spec:
             return
@@ -14777,9 +14792,8 @@ class MainWindow(QMainWindow):
         if not spec:
             QMessageBox.information(self, self._tr("preflight.title", "Preflight-Prüfung"), self._tr("preflight.select_command_first", "Bitte zuerst einen Befehl auswählen."))
             return
-        report = self._preflight_report_for_spec(spec)
-        dlg = PreflightDialog(report, self, theme=self.theme, allow_continue=False)
-        exec_transient_dialog(dlg)
+        if self.runner is None and self.restore_point_pending_spec is None:
+            self._start_command_preparation(spec, preview=True)
 
     def _confirm_preflight_before_run(self, spec: CommandSpec) -> bool:
         report = self._preflight_report_for_spec(spec)
@@ -14814,7 +14828,7 @@ class MainWindow(QMainWindow):
         self.set_status_message(self._tr("preflight.cancelled_status", "Preflight: abgebrochen"))
         return False
 
-    def _start_command_preparation(self, spec: CommandSpec) -> None:
+    def _start_command_preparation(self, spec: CommandSpec, *, preview=False) -> None:
         if self.command_preflight_thread is not None:
             QMessageBox.information(
                 self,
@@ -14824,6 +14838,7 @@ class MainWindow(QMainWindow):
             return
 
         self._clear_completed_run_feedback()
+        self._preview_preflight = preview
         self.command_preflight_pending_spec = spec
         self.set_command_status(self._tr("prepare.running", "Befehl wird vorbereitet"), "running")
         self.set_status_message(self._tr("prepare.running", "Befehl wird vorbereitet"))
@@ -14876,6 +14891,11 @@ class MainWindow(QMainWindow):
             self.set_status_message(self._tr("prepare.finished", "Vorbereitung geprüft"))
             return
 
+        if getattr(self, "_preview_preflight", False):
+            self._preview_preflight = False
+            self.set_command_status(self._tr("prepare.finished", "Vorbereitung geprüft"), "idle")
+            exec_transient_dialog(PreflightDialog(report, self, theme=self.theme, allow_continue=False))
+            return
         if not self._handle_preflight_report_before_run(report):
             if self._owns_command_progress(progress_generation):
                 self._set_command_progress_done(self._tr("command.start_cancelled", "Start abgebrochen"), generation=progress_generation)
@@ -15114,6 +15134,24 @@ class MainWindow(QMainWindow):
             return False
         return True
 
+    def _authorise_action(self, spec: CommandSpec) -> bool:
+        if spec.id == safety.DISABLED:
+            return False
+        if spec.id in safety.DIAGNOSTICS:
+            return True
+        critical = spec.risk == "hoch" or spec.id in safety.CRITICAL
+        note = self._tr("safety31.image", "Systemabbild erstellen!") if critical else ""
+        if not self.ask_yes_no(self._tr("safety31.title", "Diagnosemodus"),
+                self._command_title(spec) + "\n\n" + note + self._tr("safety31.once", "Diesen Eingriff einmalig zulassen?"),
+                default_yes=False, warning=True):
+            return False
+        try:
+            safety.record(spec.id, "authorised", risk=spec.risk, mode=spec.run_mode)
+        except OSError as exc:
+            QMessageBox.warning(self, "STOP", str(exc))
+            return False
+        return True
+
     def handle_run(self, command_id: str) -> None:
         if not command_id:
             return
@@ -15137,6 +15175,9 @@ class MainWindow(QMainWindow):
         if not self._check_command_prerequisites(spec):
             return
 
+        if not self._authorise_action(spec):
+            return
+
         if spec.id == "event_log_analysis":
             self.show_event_log_analysis_dialog()
             return
@@ -15156,7 +15197,11 @@ class MainWindow(QMainWindow):
             return
 
         if spec.run_mode == "direct":
-            self._run_direct_tool(spec)
+            try:
+                safety.record(spec.id, "direct", verification="manual")
+                self._run_direct_tool(spec)
+            except OSError as exc:
+                QMessageBox.warning(self, "STOP", str(exc))
             return
 
         if spec.admin_required and is_windows() and not is_admin():
@@ -15269,6 +15314,7 @@ class MainWindow(QMainWindow):
     def _run_graphics_reset_helper(self, spec: CommandSpec) -> None:
         self._append_quick_helper_header(spec)
         result = trigger_graphics_recovery_shortcut()
+        safety.record(spec.id, "shortcut_sent" if result.success else "failed", verification="manual")
         if result.success:
             self.append_output(self._tr(
                 "quick_helper.graphics_reset.success",
@@ -15291,6 +15337,9 @@ class MainWindow(QMainWindow):
         self._append_quick_helper_header(spec)
         try:
             QApplication.clipboard().clear()
+            if QApplication.clipboard().mimeData() and QApplication.clipboard().mimeData().formats():
+                raise RuntimeError("Clipboard")
+            safety.record(spec.id, "verified", check="clipboard.empty")
             message = self._tr(
                 "quick_helper.clipboard_clear.success",
                 "[SOFORTHILFE] Die aktuell aktive Windows-Zwischenablage wurde geleert. Der Verlauf unter Win+V wird dadurch nicht gelöscht.",

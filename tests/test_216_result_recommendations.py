@@ -31,8 +31,8 @@ def test_required_restart_precedes_further_repair_in_every_result(code, output):
 @pytest.mark.parametrize(
     "code,output,next_id",
     [
-        (0, DISM_OK, "sfc_scannow"),
-        (0, DISM_OK + "\nA restart is not required.", "sfc_scannow"),
+        (0, DISM_OK, "sfc_verifyonly"),
+        (0, DISM_OK + "\nA restart is not required.", "sfc_verifyonly"),
         (-1, DISM_OK, None),
         (5, DISM_OK, None),
     ],
@@ -108,7 +108,7 @@ def finish(w, app, cid, output, code=0):
     "flow,cid,output,code,next_id",
     [
         ("windows_unstable", "dism_restorehealth", DISM_OK, 3010, "plain_restart"),
-        ("windows_unstable", "dism_restorehealth", DISM_OK, 0, "sfc_scannow"),
+        ("windows_unstable", "dism_restorehealth", DISM_OK, 0, "sfc_verifyonly"),
         ("windows_unstable", "dism_scanhealth", "The component store cannot be repaired.", 0, None),
         ("windows_unstable", "sfc_scannow", CLEAN, 0, None),
         ("windows_unstable", "sfc_scannow", CLEAN, -1, None),
@@ -160,8 +160,8 @@ def test_new_flow_and_generic_information_keep_the_existing_order(window, monkey
     dialog = dialog_for(w, "network")
     assert dialog._first_recommended_command_id() == "ipconfig_all"
     finish(w, app, "ipconfig_all", "Adapter information")
-    assert dialog._first_recommended_command_id() == "flush_dns"
-    assert dialog.btn_next.isEnabled()
+    assert dialog._first_recommended_command_id() is None
+    assert not dialog.btn_next.isEnabled()
 
 
 def test_latest_result_in_flow_replaces_earlier_advice(window, monkeypatch):

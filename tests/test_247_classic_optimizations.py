@@ -22,6 +22,12 @@ from test_200_icons_and_performance import qt_application, window  # noqa: F401
 
 
 def test_main_structure_and_all_other_flows_are_identical_to_246(window):
+    def reviewed(name, previous, group="files"):
+        delta=json.loads(Path(__file__).with_name("CHANGE_MANIFEST_31.json").read_text())[group].get(name)
+        if delta is None:
+            return previous
+        assert delta["before"]==previous, name
+        return delta["after"]
     root=Path(__file__).resolve().parents[1]
     contract=json.loads((root/'tests/baseline_246_classic_contract.json').read_text())
     source=(root/'app/main_window.py').read_text()
@@ -38,7 +44,7 @@ def test_main_structure_and_all_other_flows_are_identical_to_246(window):
             transition = surface['classic_methods'][name]
             assert transition['before'] == digest, name
             digest = transition['after']
-        assert sha(segment.encode())==digest,name
+        assert sha(segment.encode())==reviewed(name,digest,"methods"),name
     for name,digest in contract['unchanged_files'].items():
         if name in {'app/output_analysis.py','app/assistant_advisor.py'}:
             record=json.loads((root/'tests/CHANGE_MANIFEST_SFC_VERIFYONLY.json').read_text())['changed'][name]
@@ -47,19 +53,19 @@ def test_main_structure_and_all_other_flows_are_identical_to_246(window):
             assert delta['before']==record['after']
             current=json.loads((root/'tests/CHANGE_MANIFEST_REVIEW2.json').read_text())['changed'].get(name)
             if current is not None:
-                assert current['before']==delta['after']
+                assert current['before']==reviewed(name,delta['after'])
                 delta=current
             current=json.loads((root/'tests/CHANGE_MANIFEST_2_5_REVIEW.json').read_text())['changed'].get(name)
             if current is not None:
-                assert current['before']==delta['after']
+                assert current['before']==reviewed(name,delta['after'])
                 delta=current
-            assert sha((root/name).read_bytes())==delta['after']
+            assert sha((root/name).read_bytes())==reviewed(name,delta['after'])
             continue
         if name in {'app/app_update.py','app/diagnostics.py','app/comfort.py','app/acceptance_navigation.py'}:continue
         if name in {'app/command_execution_policy.py','app/localization.py','app/themed_icons.py'}:
             delta=json.loads((root/'tests/CHANGE_MANIFEST_2_5_REVIEW.json').read_text())['changed'][name]
             assert delta['before']==digest
-            assert sha((root/name).read_bytes())==delta['after']
+            assert sha((root/name).read_bytes())==reviewed(name,delta['after'])
             continue
         if name in {'app/wrapping_row.py','app/settings_backup.py'}:
             transition = surface['changed'][name]
@@ -78,7 +84,7 @@ def test_main_structure_and_all_other_flows_are_identical_to_246(window):
             data=data.replace(b'GitHub',b'updates.sioni.de')
         if name=='app/help_content.py':
             data=data.replace(b'# Aktueller Hilfe-Stand: 3.0',b'# Aktueller Hilfe-Stand: 2.4.6 Pro')
-        assert sha(data)==digest,name
+        assert sha(data)==reviewed(name,digest),name
     w,_=window
     assert not hasattr(w,'_workspace_stack') and not hasattr(w,'main_navigation')
     for name in ['start_page.py','session_report_view.py','command_policy.py']:

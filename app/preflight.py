@@ -240,8 +240,8 @@ def _pending_reboot() -> tuple[bool | None, str]:
                             hard_hits.append(label)
             except FileNotFoundError:
                 continue
-            except OSError:
-                continue
+            except OSError as exc:
+                return None, str(exc)
         for root, key_path, value_name, label in soft_checks:
             try:
                 with winreg.OpenKey(root, key_path) as key:
@@ -539,6 +539,12 @@ def run_preflight(spec: CommandSpec, profile: WindowsProfile) -> PreflightReport
         items.append(PreflightItem("Update-Richtlinien", pol_status, pol_severity, pol_detail))
 
     pending, pending_detail = _pending_reboot()
+    from . import repair_safety as safety
+    if is_windows() and safety.needs_check(spec.id):
+        reason = safety.block_reason(spec.id, pending is True or
+            (pending is None and not pending_detail.startswith("Nur PendingFileRenameOperations")))
+        if reason:
+            items.append(PreflightItem("Sicherheit / Safety", "STOP", "error", reason))
     if pending is True:
         items.append(PreflightItem("Ausstehender Neustart", "Ja", "warning", pending_detail + " Erst neu starten, wenn Updates/Reparaturen merkwürdig fehlschlagen."))
     elif pending is False:
