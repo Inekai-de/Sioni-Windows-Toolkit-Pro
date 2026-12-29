@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultlocale.1.12.0.schema.json
+
+PackageIdentifier: Sioni.WindowsToolkitPro
+PackageVersion: '3'
+PackageLocale: en-US
+Publisher: Sioni
+PublisherUrl: https://sioni.de/
+PackageName: Sioni Windows Toolkit Pro
+PackageUrl: https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro
+License: MIT
+LicenseUrl: https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/blob/main/LICENSE
+ShortDescription: Check and repair Windows 10 and 11 with guided SFC, DISM and Windows Update tools.
+ReleaseNotesUrl: https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/tag/v3
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0
