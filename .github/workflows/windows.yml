@@ -1,0 +1,33 @@
+name: Windows x64
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**','sioni_update/**','installer/**','main.py','tools/build.py','requirements.txt','.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inno Setup 7.1.1
+        run: |
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile compiler.exe
+          if ((Get-FileHash compiler.exe).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Inno hash' }
+          Start-Process .\compiler.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=C:\Inno7' -Wait
+          "ISCC=C:\Inno7\ISCC.exe" >> $env:GITHUB_ENV
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python -m pytest -v -s tests/test_native_update_shutdown.py
+      - run: python tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SWT-Windows
+          path: delivery/*
+          if-no-files-found: error

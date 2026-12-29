@@ -1,0 +1,28 @@
+{
+  "changed": {
+    "app/app_info.py": {
+      "before": "9e33daa39ea4937974452eb3b29dd2d7b9137a2b95122697f23930393437aab3",
+      "after": "aba95bdb889479d73b993b9a0910c65fc87c667e87037ac034bf439d50fd0556"
+    },
+    "app/command_execution_policy.py": {
+      "before": "80c463a9361b57c6ce6d2f5330f17db8eb1606540ea33145559ebbcaf34f9750",
+      "after": "08d9780b546eda303e15f0d232914f50c638d5177f648602993699e498b80d2d"
+    },
+    "app/help_content.py": {
+      "before": "576256ff6ed19c205b5fe9ce7db940fb2e0adb9d1f303b3b537994fe12b5bbfd",
+      "after": "a1ca8ab5a38ad127be6318625bf1c7c9cdd070b9b1f0610aff9c592b3add73a3"
+    },
+    "app/localization.py": {
+      "before": "0dcf82b3e93fd749cb4cf750398df115dac57ac712c545e43f5e662713ab70b6",
+      "after": "e4b8ee2df971c1a50fa07176baa8b767f9b51ceb35fbfa29c44ac73bd10d3b31"
+    },
+    "app/output_analysis.py": {
+      "before": "30267329f62263a984ede48c273d804e219135145920c7afb14323ffa7989bf0",
+      "after": "6d8fb2c2da464a92932099830203cad276763395bfc302409b8a149a03d132b2"
+    },
+    "app/themed_icons.py": {
+      "before": "55312bab6235abb4758701eba6f8a7d1ded4fd0704482be540467c160e16d79a",
+      "after": "aca34ca49309047561cd2fbfba48417be220fc788f0f411b924908e37c5cc23b"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+PySide6-Essentials==6.12.1
+pyinstaller>=6.16,<7
+tuf==7.0.1
+securesystemslib==1.6.0
+cryptography>=50.0.0,<51
+packaging==26.4

@@ -1,0 +1,24 @@
+{
+  "changed": {
+    "app/app_info.py": {
+      "before": "412f09dee684dfccc8b7d181bdfa45d8857c13ad3b5342ae9d59a783f99fbf57",
+      "after": "0f611284fb566398c76904dee61ae5765848babb9d06fe0b160178b6414098e2"
+    },
+    "app/comfort.py": {
+      "before": "decf270cfd933bb9a584da7ca5ac234413f8eb6cc743e9d477322ab70a969114",
+      "after": "0e749cd7da6ce1d67cb2f5b6fbc807443c36b1da23842d93720fbdc8dcdab359"
+    },
+    "app/help_content.py": {
+      "before": "98cc2f9fc87c0fbaa773ca583d496c2a3025ea8727a1fdebc1a03c8bcf2670bd",
+      "after": "930ebbc043f00ed5440c8751355fa51a9cd0f325911a5b831ff47bebd80321fe"
+    },
+    "app/main_window.py": {
+      "before": "365cb9d3cbfccec4d629fb8f0a3d8d9e804916bb7a749cf170cbb3fbfb7364ac",
+      "after": "b773436a2a443b90c8524c22d217ec3aab31bd59ed16c2cdaf262a02b41e3eae"
+    },
+    "app/settings_backup.py": {
+      "before": "d5023f7243ef064cb56827f4812a996cf9f7bf35b3e4c24e60c9a4d6e9a26367",
+      "after": "f7f67fdfaf5b4823b4010b829f709b27e14a4ddbf4febd55ed1f7dd7e7e1c5a8"
+    }
+  }
+}

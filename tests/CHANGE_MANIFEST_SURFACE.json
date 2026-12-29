@@ -1,0 +1,50 @@
+{
+  "changed": {
+    "app/acceptance_navigation.py": {
+      "before": "04d9d21be205c689c2c6e318a1e6785c795a67f8da14e08c275371e6750dfe20",
+      "after": "37a6931e9fedac88ee5b19ccac09ad4f6f9ad8388fed718c45513951db868ac8"
+    },
+    "app/comfort.py": {
+      "before": "3067452f83eb103e835550c73713431a306e6f0fbbb1874e1974d2eb1f6134b1",
+      "after": "decf270cfd933bb9a584da7ca5ac234413f8eb6cc743e9d477322ab70a969114"
+    },
+    "app/content_height.py": {
+      "before": "ad5e18147334f7540e09d3b17740ef8bf1c3769d05e9eded6486978f69ee8b5f",
+      "after": "d70a8526101a24662e89b91f3576ec9096a583f7dc1a105d985bb816c6f88251"
+    },
+    "app/live_output_window.py": {
+      "before": "62aeaf8daa66d2163cc7a6c482ec2abf73720d01f15d19dbda629168d6e01ee9",
+      "after": "0a5ca14d04a06992b907eb0616e40172f17ddc3af91f361503a8c415156a0b17"
+    },
+    "app/main_window.py": {
+      "before": "45d8bf9a6b15c2249e59cd70a7655412a1dd78462a77c5f4028e352e2667e9e7",
+      "after": "365cb9d3cbfccec4d629fb8f0a3d8d9e804916bb7a749cf170cbb3fbfb7364ac"
+    },
+    "app/settings_backup.py": {
+      "before": "e4811a0a278e2c6e14a56bc25bf36e12301fb8cd9684759dbd3cb6f60d093da7",
+      "after": "d5023f7243ef064cb56827f4812a996cf9f7bf35b3e4c24e60c9a4d6e9a26367"
+    },
+    "app/tile_shell.py": {
+      "before": "00caba6717077560aabd66734afc97a721ab06b8e543f5c4c2a1cba5b8f07c7c",
+      "after": "a0f0f3633af1fc66eff0aabe475a140004deb3bb57c7467323ae0a256775f086"
+    },
+    "app/wrapping_row.py": {
+      "before": "fa5ae93bfbe40c6e6bb8ee28b9ff8fb806c064f672306e460501d0f75e2b4887",
+      "after": "c32e7ab185694b4b294f989c919e1eafb352eed1449bb7261218900085789faf"
+    }
+  },
+  "classic_methods": {
+    "__init__": {
+      "before": "28c9f644033c3b463e126c8f3835908e4ec108b3aea69eda42a9ffc1247678fc",
+      "after": "465db11d62a7ba3afc1a3992809621a232189f6f92cdb170a48c5e226e03314d"
+    },
+    "_build_menu": {
+      "before": "b5d892ec390f6002c28aecdd85624cff621b34fd0fe3b430b3b0f37509a868ab",
+      "after": "987f441906188cd1c7eb0fc2088c8fc3744e8462d02eb3c7eadb8afb44129f32"
+    },
+    "apply_imported_preferences": {
+      "before": "e5fa3e26061ffe2aecf69109691dfc0e2ac1e5318ba1f1e4acf26ef23f0a6987",
+      "after": "072d7631adddc822f9066e2088633636fa59e4a0d7557463d4ddc617c0bc89ea"
+    }
+  }
+}

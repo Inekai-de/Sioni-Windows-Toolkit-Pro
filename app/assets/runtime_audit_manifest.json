@@ -1,0 +1,1751 @@
+{
+  "schema_version": 1,
+  "app_version": "3.0",
+  "build_contract": "SioniStandard2026-3.0",
+  "beginner_command_ids": [
+    "chkdsk_scan",
+    "component_analyze",
+    "control_panel_home",
+    "device_driver_check",
+    "device_manager",
+    "dism_checkhealth",
+    "dism_restorehealth",
+    "dism_scanhealth",
+    "driverquery",
+    "dxdiag",
+    "dxdiag_report",
+    "eventviewer",
+    "flush_dns",
+    "ipconfig_all",
+    "memory_diagnostic",
+    "network_full_reset",
+    "performance_monitor",
+    "powercfg_batteryreport",
+    "powercfg_current_scheme",
+    "powercfg_energy",
+    "powercfg_lastwake",
+    "powercfg_requests",
+    "powercfg_sleepstates",
+    "powercfg_sleepstudy",
+    "powercfg_wake_armed",
+    "powercfg_waketimers",
+    "programs_features",
+    "quick_arp_table",
+    "quick_audio_restart",
+    "quick_cleanmgr",
+    "quick_clipboard_clear",
+    "quick_display_mode",
+    "quick_dns_register",
+    "quick_graphics_reset",
+    "quick_hardware_rescan",
+    "quick_net_connections",
+    "quick_network_adapters_restart",
+    "quick_network_panel",
+    "quick_print_spooler_restart",
+    "quick_route_table",
+    "quick_safe_mode",
+    "quick_search_service_restart",
+    "quick_sound_panel",
+    "quick_taskmgr",
+    "quick_time_resync",
+    "quick_update_services_restart",
+    "quick_winhttp_proxy_show",
+    "quick_winver",
+    "quick_wlan_driver_info",
+    "quick_wlan_report",
+    "quick_wlan_status",
+    "reliability_monitor",
+    "renew_ip",
+    "resource_monitor",
+    "screenshot_10s",
+    "sfc_scannow",
+    "sfc_verifyonly",
+    "standard_repair_sequence",
+    "store_wsreset",
+    "system_diagnostics_report",
+    "system_information",
+    "system_protection",
+    "systeminfo",
+    "tcpip_reset",
+    "update_repair_sequence",
+    "update_reset",
+    "windows_repair_install",
+    "windows_tools_folder",
+    "windows_update_interactive_scan",
+    "winget_list",
+    "winhttp_proxy_reset",
+    "winsock_reset"
+  ],
+  "main_window_tokens": [
+    "class TelemetrySampleWorker",
+    "class LiveTelemetryPanel",
+    "class LiveSystemMonitorDialog",
+    "sample_ready = Signal(object)",
+    "gpu_vram_gb",
+    "disk_scope",
+    "disk_count",
+    "save_snapshot_report",
+    "export_samples_csv",
+    "class HardwareStabilityWorker",
+    "def _cpu_probe",
+    "def _memory_probe",
+    "def _gpu_probe",
+    "save_stability_history(result)",
+    "advanced_maintenance_enabled_setting",
+    "def _advanced_maintenance_visible",
+    "if spec.category == \"Erweiterte Wartung\":",
+    "Erweiterte Wartung im Expertenmodus freischalten",
+    "coerce_bool(data.get(\"advanced_maintenance_enabled\"), False)"
+  ],
+  "help_tokens": [
+    "Sioni Leistungscheck",
+    "Hardware-Stabilitätscheck",
+    "Diagnose-Historie",
+    "Live-Systemmonitor",
+    "Mehrsprachigkeit",
+    "help.localization_status_title",
+    "Diagnosepaket exportieren",
+    "Supportpaket",
+    "Verlauf",
+    "Einsteiger-, Expertenmodus",
+    "Erweiterte Wartung",
+    "Geräte- & Treibercheck",
+    "Windows-Fehleranalyse",
+    "Muster statt Ereignisflut:",
+    "Empfehlungen",
+    "HTML",
+    "CSV",
+    "3.0"
+  ],
+  "dialog_tr_audit_findings": [],
+  "german_reststring_audit": {
+    "candidate_count": 225,
+    "localized_fallback_count": 1347,
+    "source_catalog_help_count": 695,
+    "localization_infrastructure_count": 1082,
+    "total_findings": 3349
+  },
+  "command_progress_contract": {
+    "schema_version": 1,
+    "policies": {
+      "total_percent": {
+        "commands": [
+          "sfc",
+          "dism"
+        ],
+        "rule": "Only unambiguous command-level percentages may set the global progress bar."
+      },
+      "chkdsk_overall": {
+        "commands": [
+          "chkdsk_scan"
+        ],
+        "overall_source": [
+          "Insgesamt",
+          "Total",
+          "Overall"
+        ],
+        "phase_source": [
+          "Phase"
+        ],
+        "rule": "For CHKDSK, only Insgesamt/Total/Overall drives the global bar; Phase is text status only."
+      },
+      "static": {
+        "commands": [
+          "powercfg",
+          "systeminfo",
+          "external_tools"
+        ],
+        "rule": "Contextual, report or external tool percentages never drive the global command progress bar."
+      }
+    },
+    "completion_source": "process_exit",
+    "ui_contract": [
+      "progress_bar_visible_for_chkdsk_scan",
+      "index_completion_is_phase_status_not_process_completion",
+      "process_exit_sets_done_failed_or_cancelled"
+    ]
+  },
+  "update_reset_execution_contract": {
+    "schema_version": 1,
+    "catalog_commands_unchanged": true,
+    "interactive_dependency_confirmation": {
+      "scope": [
+        "update_reset",
+        "update_repair_sequence"
+      ],
+      "command_scope": "net stop",
+      "rule": "For the two static update-reset workflows, the runner pre-seeds the affirmative letter derived from the Windows user UI locale before waiting for console output. The prompt parser remains as a fallback. The command catalog itself is not modified."
+    },
+    "aggregate_exit_code": "A real failed part-command remains the workflow result even when later part-commands succeed; negative process failures have priority.",
+    "semantic_service_noops": {
+      "NET_HELPMSG_3521": "net stop: service already stopped is treated as desired-state success.",
+      "NET_HELPMSG_2182": "net start: service already started is treated as desired-state success."
+    },
+    "admin_context": "Known elevated execution suppresses the redundant recommendation to restart the app as administrator."
+  },
+  "update_reset_windows_prompt_contract": {
+    "schema_version": 1,
+    "catalog_commands_unchanged": true,
+    "scope": [
+      "update_reset",
+      "update_repair_sequence"
+    ],
+    "preseed_confirmation": {
+      "source": "Windows GetUserDefaultUILanguage / locale.windows_locale",
+      "supported_ui_languages": {
+        "de": "J",
+        "en": "Y",
+        "fr": "O",
+        "es": "S",
+        "it": "S",
+        "pt": "S"
+      },
+      "timing": "Affirmative stdin payload is queued immediately after QProcess start, before any readyRead prompt dependency.",
+      "fallback": "Prompt-driven localized confirmation parser remains active when no preseed mapping is available."
+    },
+    "combined_analysis_precedence": "Reset-stage failures are evaluated before DISM/SFC patterns in update_repair_sequence so earlier reset errors cannot be misattributed to SFC.",
+    "admin_context": "Known elevated execution must not produce a redundant administrator restart recommendation.",
+    "assistant_scope": "update_reset and update_repair_sequence share the Update services follow-up path on reset failure.",
+    "windows_evidence": "Regression derived from the 2026-08-07 Windows administrator log where NET STOP cryptsvc received no valid response while later DISM and SFC succeeded."
+  },
+  "update_cache_folder_state_contract": {
+    "schema_version": 1,
+    "catalog_commands_unchanged": true,
+    "scope": [
+      "update_reset",
+      "update_repair_sequence"
+    ],
+    "guarded_commands": [
+      "ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old",
+      "ren C:\\Windows\\System32\\catroot2 catroot2.old"
+    ],
+    "states": {
+      "source_exists_target_missing": "run_catalog_rename",
+      "source_missing_target_exists": "semantic_noop_already_reset",
+      "source_exists_target_exists": "rotate_existing_backup_then_run_catalog_rename",
+      "source_missing_target_missing": "unusual_state_preserve_no_change"
+    },
+    "service_recovery": "Guarded rename steps never abort the workflow early; later service-start steps remain in their original catalog order.",
+    "safety": "Existing .old data is never deleted or overwritten; if source and target both exist, the target is moved to a unique timestamped sibling before the unchanged catalog rename runs.",
+    "windows_evidence": "Extended from the 2026-08-07 Windows administrator runs: Wave35 correctly detected both source/target conflicts; Wave36 preserves the old backup via timestamped rotation and then allows the original rename step to proceed."
+  },
+  "update_cache_backup_rotation_contract": {
+    "schema_version": 1,
+    "catalog_commands_unchanged": true,
+    "scope": [
+      "update_reset",
+      "update_repair_sequence"
+    ],
+    "trigger": "source and .old target both exist for SoftwareDistribution or catroot2",
+    "rotation": "Existing .old target is renamed to <target>.YYYYMMDD-HHMMSS; if occupied, -01, -02, ... is appended until a free sibling name is found.",
+    "continuation": "The original catalog ren command runs only after successful backup rotation.",
+    "failure_mode": "Fail closed: rotation failure skips the catalog rename for that cache folder, records exit code 1, continues later service recovery steps, and never deletes or overwrites backup data.",
+    "safety": "No shutil.rmtree, os.remove, unlink, os.replace, or other destructive overwrite path is used.",
+    "windows_evidence": "Derived from the 2026-08-07 Windows administrator log where active SoftwareDistribution/catroot2 and their .old backups coexisted after services were stopped successfully."
+  },
+  "portable_data_contract": {
+    "schema_version": 2,
+    "activation": "managed storage profile; portable.flag remains the low-level marker next to the distributed executable",
+    "modes": [
+      "installed",
+      "portable",
+      "custom"
+    ],
+    "installed_root": "%LOCALAPPDATA%/Sioni/Windows Toolkit Pro with existing fallbacks",
+    "portable_root": "<distribution_root>/Data",
+    "custom_root": "absolute user-selected writable data root via stable routing config",
+    "migration": "verified staged copy or fresh initialization; source is not deleted",
+    "history_path_rewrite": true,
+    "foreign_target_overwrite": false,
+    "restart_after_switch": true,
+    "frozen_distribution_root": "Path(sys.executable).resolve().parent",
+    "meipass_for_writable_data": false,
+    "fallback_is_logged": true
+  },
+  "first_run_storage_contract": {
+    "schema_version": 1,
+    "trigger": "only when no existing Sioni data profile, portable.flag, or custom routing exists",
+    "modes": [
+      "installed",
+      "portable",
+      "custom"
+    ],
+    "recommended_default": "installed",
+    "mode_explanations": true,
+    "custom_folder_picker": true,
+    "target_preview": true,
+    "initializes_required_data": true,
+    "restart_before_main_window": true,
+    "existing_profiles_skip_onboarding": true,
+    "languages": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ]
+  },
+  "windows_update_center_render_contract": {
+    "schema_version": 1,
+    "grouped_rows": [
+      "area",
+      "status",
+      "rating",
+      "details"
+    ],
+    "detail_renderer": "_localized_detail_text(item.detail)",
+    "undefined_renderer_removed": true,
+    "locales": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ]
+  },
+  "settings_save_contract": {
+    "schema_version": 1,
+    "root_cause": "save_app_theme passed stray storage arguments to update_json_object and raised TypeError before settings/storage commit",
+    "settings_write": "update_json_object(SETTINGS_FILE, mapping)",
+    "portable_contract_unchanged": true,
+    "portable_marker": "portable.flag",
+    "portable_root": "<distribution_root>/Data",
+    "custom_contract_unchanged": true,
+    "regression_test": "tests/test_settings_save_contract.py"
+  },
+  "pyinstaller_restart_installer_language_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.0",
+    "frozen_restart": {
+      "trigger": "automatic relaunch after first-run storage setup or later storage-root switch",
+      "environment": "PYINSTALLER_RESET_ENVIRONMENT=1 is supplied only to frozen child relaunches",
+      "source_mode_unchanged": true,
+      "storage_contract_unchanged": true
+    },
+    "installer_language": {
+      "show_language_dialog": "always when installer has multiple languages",
+      "supported_languages": [
+        "de",
+        "en",
+        "fr",
+        "es",
+        "it",
+        "pt"
+      ],
+      "handoff": "--initial-language={language}",
+      "scope": "first-run hint only; existing app_settings.json language remains authoritative",
+      "all_catalogs_installed": true
+    },
+    "regression_test": "tests/test_restart_installer_language_contract.py"
+  },
+  "quick_first_aid_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.0",
+    "category": "Soforthilfe",
+    "helper_ids": [
+      "quick_graphics_reset",
+      "quick_audio_restart",
+      "quick_print_spooler_restart",
+      "quick_time_resync",
+      "quick_hardware_rescan",
+      "quick_clipboard_clear"
+    ],
+    "graphics_recovery": {
+      "system_hotkey": "Win+Ctrl+Shift+B",
+      "dispatch": "Win32 SendInput from in-app helper",
+      "vendor_neutral": true,
+      "driver_install_or_remove": false
+    },
+    "service_helpers": {
+      "audio": "Audiosrv restart/start only",
+      "print_spooler": "Spooler restart/start only; print jobs are not deleted",
+      "windows_time": "W32Time start if needed, then w32tm /resync"
+    },
+    "hardware_rescan": {
+      "command": "pnputil /scan-devices",
+      "driver_packages_changed": false
+    },
+    "clipboard": {
+      "scope": "current clipboard content only",
+      "history_unchanged": true
+    },
+    "destructive_cleanup": false,
+    "restore_point_prompt": false,
+    "supported_languages": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ],
+    "regression_test": "tests/test_quick_helpers_contract.py"
+  },
+  "quick_first_aid_plus_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.0",
+    "category": "Soforthilfe",
+    "helper_ids": [
+      "quick_network_adapters_restart",
+      "quick_search_service_restart",
+      "quick_update_services_restart",
+      "quick_wlan_report"
+    ],
+    "network_adapter_restart": {
+      "scope": "active physical adapters only",
+      "command": "Restart-NetAdapter",
+      "settings_changed": false,
+      "connection_interruption": true
+    },
+    "search_service": {
+      "service": "WSearch",
+      "index_deleted": false
+    },
+    "update_services": {
+      "services": [
+        "BITS",
+        "wuauserv"
+      ],
+      "cache_folders_changed": false,
+      "cryptsvc_changed": false
+    },
+    "wlan_report": {
+      "command": "netsh wlan show wlanreport",
+      "read_only": true,
+      "report": "ProgramData/Microsoft/Windows/WlanReport/wlan-report-latest.html"
+    },
+    "destructive_cleanup": false,
+    "restore_point_prompt": false,
+    "supported_languages": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ],
+    "regression_test": "tests/test_quick_helpers_plus_contract.py"
+  },
+  "installer_branding_contract": {
+    "app_version": "1.8.2",
+    "setup_icon_file": "app/assets/app_icon.ico",
+    "wizard_image_file": "installer/assets/Sioni_Wizard_Logo.png",
+    "wizard_image_source": "app/assets/app_logo_help_about.png",
+    "wizard_small_image_file": "app/assets/app_icon.png",
+    "existing_brand_assets_only": true,
+    "new_logo_design": false,
+    "large_wizard_aspect_ratio": "164:314",
+    "regression_test": "tests/test_installer_branding_contract.py"
+  },
+  "quick_first_aid_tools_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.0",
+    "category": "Soforthilfe",
+    "helper_ids": [
+      "quick_display_mode",
+      "quick_wlan_status",
+      "quick_wlan_driver_info",
+      "quick_dns_register",
+      "quick_winhttp_proxy_show",
+      "quick_route_table",
+      "quick_arp_table",
+      "quick_net_connections",
+      "quick_sound_panel",
+      "quick_network_panel"
+    ],
+    "display_switch": {
+      "opens_windows_chooser": true,
+      "mode_forced": false
+    },
+    "wlan_status": {
+      "read_only": true
+    },
+    "wlan_driver_info": {
+      "read_only": true,
+      "driver_changed": false
+    },
+    "dns_register": {
+      "ip_configuration_changed": false,
+      "dns_server_changed": false
+    },
+    "winhttp_proxy": {
+      "read_only": true
+    },
+    "route_table": {
+      "read_only": true
+    },
+    "arp_table": {
+      "read_only": true
+    },
+    "net_connections": {
+      "read_only": true,
+      "connections_terminated": false
+    },
+    "sound_panel": {
+      "open_only": true
+    },
+    "network_panel": {
+      "open_only": true
+    },
+    "destructive_cleanup": false,
+    "restore_point_prompt": false,
+    "supported_languages": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ],
+    "regression_test": "tests/test_quick_helpers_tools_contract.py"
+  },
+  "windows_distribution_matrix_contract": {
+    "schema_version": 1,
+    "app_version": "3.0",
+    "artifacts": {
+      "onedir": {
+        "format": "zip",
+        "build_mode": "PyInstaller --onedir",
+        "output": "dist_onedir/Sioni_Windows_Toolkit_Pro_3.0_Onedir_Windows_x64.zip",
+        "portable_marker": false
+      },
+      "portable": {
+        "format": "zip",
+        "build_mode": "PyInstaller --onefile",
+        "output": "dist_portable/Sioni_Windows_Toolkit_Pro_3.0_Portable_Windows_x64.zip",
+        "portable_marker": "portable.flag",
+        "data_root": "<EXE>/Data"
+      },
+      "installer": {
+        "format": "exe",
+        "payload": "PyInstaller --onedir",
+        "output": "dist_installer/Sioni_Windows_Toolkit_Pro_3.0_Setup_Windows_x64.exe",
+        "program_files": true,
+        "compiler_major": 7
+      }
+    },
+    "installer_must_not_embed_onefile": true,
+    "onefile_reserved_for_portable": true,
+    "build_all_entrypoint": "build_all_windows.cmd",
+    "regression_test": "tests/test_windows_distribution_matrix_contract.py",
+    "installer_compile_staging": {
+      "enabled": true,
+      "source": "verified PyInstaller --onedir payload",
+      "location": "short temporary directory under Windows TEMP",
+      "short_names": {
+        "payload": "p",
+        "branding": "b",
+        "output": "o",
+        "script": "i.iss"
+      },
+      "inno6_max_path_compatibility": false,
+      "canonical_iss_mutated": false,
+      "cleanup_after_compile": true,
+      "final_setup_copied_to": "dist_installer/Sioni_Windows_Toolkit_Pro_3.0_Setup_Windows_x64.exe"
+    }
+  },
+  "installer_short_path_staging_contract": {
+    "schema_version": 1,
+    "app_version": "3.0",
+    "trigger": "Windows real build: Inno Setup 6 path-not-found after successful onedir build under deep project path",
+    "compiler_support": [
+      "Inno Setup 7"
+    ],
+    "stage_prefix": "swt181_",
+    "safe_path_limit": 30000,
+    "destructive_source_changes": false,
+    "regression_test": "tests/test_installer_short_path_staging_contract.py",
+    "migration_note": "Wave53: user-requested Inno Setup 7-only toolchain; historical Inno 6 staging trigger retained for provenance."
+  },
+  "portable_language_sortable_views_contract": {
+    "portable_language": {
+      "scope": "pristine portable profile only",
+      "source_order": [
+        "explicit --initial-language hint",
+        "Windows UI language",
+        "de fallback"
+      ],
+      "supported_languages": [
+        "de",
+        "en",
+        "fr",
+        "es",
+        "it",
+        "pt"
+      ],
+      "existing_setting_wins": true,
+      "portable_marker": "portable.flag",
+      "data_root": "<EXE>/Data",
+      "system_language_api": "QLocale.system().uiLanguages()"
+    },
+    "installer_launch_checkbox": {
+      "inno_flag": "postinstall",
+      "default_checked": true,
+      "silent_install_skips_launch": true
+    },
+    "sortable_views": {
+      "inventoried_views": 16,
+      "header_click_cycle": "A-Z / Z-A",
+      "natural_sort": true,
+      "delegate_visible_text_supported": true,
+      "live_sort_during_population": false,
+      "reapply_after_model_change": true,
+      "main_command_default": "column 0 ascending",
+      "click_strategy": "manual QHeaderView sectionClicked + completed Qt sort cycle",
+      "inventory_note": "16 public views including memory results; hidden prototype plugin view remains disabled"
+    },
+    "regression_test": "tests/test_portable_language_sorting_contract.py"
+  },
+  "visible_sort_indicator_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.2",
+    "inventoried_views": 16,
+    "unsorted_marker": "↕",
+    "ascending_marker": "▲",
+    "descending_marker": "▼",
+    "main_command_initial": "Befehl/Command column 0 ascending",
+    "native_indicator_replaced": true,
+    "runtime_language_refresh_preserves_marker": true,
+    "sorting_semantics_changed": false,
+    "regression_test": "tests/test_sort_indicator_visibility_contract.py",
+    "inventory_note": "16 public views including memory results; hidden prototype plugin view remains disabled"
+  },
+  "qt_header_click_sort_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.2",
+    "inventoried_views": 16,
+    "qt6_disable_side_effect": "setSortingEnabled(false) disables QTreeView header clicks",
+    "restore_clickability_after_disable": true,
+    "sort_cycle": "set indicator -> enable sorting -> sort complete rows -> disable sorting -> restore header clicks",
+    "live_sort_between_completed_operations": false,
+    "real_pyside6_smoke_test": "tools/windows_sorting_smoke_test.py",
+    "windows_build_smoke_required": false,
+    "fake_regression_models_qt6_side_effect": true,
+    "regression_test": "tests/test_qt_header_click_sort_contract.py",
+    "standalone_smoke_import_bootstrap": true,
+    "windows_build_invocation": "python -m tools.windows_sorting_smoke_test",
+    "bootstrap_regression_mode": "--bootstrap-check",
+    "inventory_note": "16 public views including memory results; hidden prototype plugin view remains disabled",
+    "separate_check_entrypoint": "check_windows.cmd",
+    "build_test_rule": "User instruction 2026-09-12: no tests in build scripts or indirect build helpers"
+  },
+  "app_review_inno7_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.2",
+    "build_wave": 53,
+    "source_basis": "1.8.1 Wave52 (unconfirmed candidate)",
+    "compiler_major": 7,
+    "compiler_6_fallback": false,
+    "probe": "ISCC /? with banner and language-file checks; timeout 15s",
+    "compiler_before_app_build": true,
+    "iss_major_version_guard": true,
+    "existing_branding_only": true,
+    "visible_welcome_page": true,
+    "default_postinstall_launch_checked": true,
+    "pe_validation": "DOS/e_lfanew/PE/COFF/optional header/section bounds; x64 app architecture",
+    "zip_content_matches_staged_tree": true,
+    "portable_package_exact_four_files": true,
+    "no_user_data_in_release_roots": true,
+    "matrix_checksums_relative_to_sum_file": true,
+    "old_matrix_sums_invalidated_before_build": true,
+    "installer_smoke_existing_installation_guard": true,
+    "installer_smoke_registry_views": [
+      "HKCU32",
+      "HKCU64",
+      "HKLM32",
+      "HKLM64"
+    ],
+    "portable_ui_language_not_regional_format": true,
+    "startup_log_prefers_active_data_root": true,
+    "numeric_sort_roles_preserved": true,
+    "group_headings_flattened_before_update_table_sort": true,
+    "regression_test": "tests/test_app_review_inno7_contract.py",
+    "windows_e2e_required": true,
+    "local_windows_e2e_executed": false,
+    "branding_sha256": {
+      "app/assets/app_icon.ico": "62b4b51e8d899fb13097ee541f78c13a2b15f77185e5d9a53abeb7c2ccf2ca1b",
+      "app/assets/app_icon.png": "b1dfd1913b2672ba77cac45f5191dac0f5ff7bad24ba834653ea8290d41cacdc",
+      "app/assets/app_logo_help_about.png": "a84fc86108e58dfed275de9401d34bf5ce963cb63ba7bb64c0475c069faa9e5d",
+      "installer/assets/Sioni_Wizard_Logo.png": "1ed11b06cb7db769d57bf0e5308529c052ec22411c1f1cabc5d666e5e11ac07c"
+    }
+  },
+  "persistent_typed_views_contract": {
+    "schema_version": 1,
+    "app_version": "1.8.2",
+    "settings_schema": 1,
+    "settings_key_prefix": "view_sort.",
+    "public_view_ids": [
+      "commands",
+      "selftest",
+      "command_history",
+      "update_center",
+      "repair_assistant",
+      "performance",
+      "events.recommendation_table",
+      "events.pattern_table",
+      "events.critical_table",
+      "events.hardware_table",
+      "events.update_table",
+      "devices.problem_table",
+      "devices.driver_table",
+      "diagnostics.performance",
+      "diagnostics.stability",
+      "memory_results"
+    ],
+    "types": [
+      "text",
+      "number",
+      "timestamp",
+      "size",
+      "duration"
+    ],
+    "only_declared_columns_are_converted": true,
+    "global_sort_before_pagination": true,
+    "command_history_page_size": 100,
+    "diagnostic_history_page_size": 50,
+    "source_chronology_for_comparison_preserved": true,
+    "history_schema_changed": false,
+    "stored_user_language_wins": true,
+    "regression_tests": [
+      "tests/test_view_persistence_pagination_w54.py",
+      "app/acceptance_views.py"
+    ]
+  },
+  "update_service_recovery_contract": {
+    "schema_version": 1,
+    "command_ids": [
+      "update_reset",
+      "update_repair_sequence"
+    ],
+    "root_services": [
+      "wuauserv",
+      "bits",
+      "cryptsvc",
+      "msiserver"
+    ],
+    "max_graph_services": 64,
+    "snapshot_before_mutation": true,
+    "journal_before_command": true,
+    "scm_includes_dependent_driver_services": true,
+    "cache_requires_actual_stopped_roots": true,
+    "normal_root_postcondition": "unchanged catalog starts roots; restore initially running dependents before DISM",
+    "aborted_root_postcondition": "stop only initially-stopped roots proven started by this run; ambiguous starts verify-only",
+    "no_forced_dependent_stop": true,
+    "start_types_acls_dependencies_unchanged": true,
+    "finished_after_recovery": true,
+    "window_close_waits_for_recovery": true,
+    "max_recovery_seconds": 300,
+    "journal_pattern": "logs/service-recovery-*.json",
+    "hard_kill_is_not_automatically_recovered": true,
+    "unfinished_journal_startup_notice": true,
+    "no_automatic_cache_rollback": true,
+    "windows_service_recovery_e2e_run_locally": false,
+    "regression_test": "tests/test_service_recovery_w54.py"
+  },
+  "support_privacy_memory_results_contract": {
+    "schema_version": 1,
+    "memory_event_provider": "Microsoft-Windows-MemoryDiagnostics-Results",
+    "memory_result_limit": 10,
+    "memory_read_only": true,
+    "no_event_is_not_a_pass": true,
+    "original_event_message_and_xml": true,
+    "support_collects_in_memory_before_dialog": true,
+    "per_file_selection": true,
+    "privacy_defaults": [
+      "identities",
+      "paths",
+      "network"
+    ],
+    "redaction_is_not_anonymity_guarantee": true,
+    "preview_bytes_equal_export_bytes": true,
+    "manifest_file": "SUPPORT_MANIFEST.json",
+    "automatic_upload": false,
+    "cancel_creates_no_zip": true,
+    "bounded_recent_recovery_journals_in_preview": 5,
+    "regression_test": "tests/test_support_memory_w54.py"
+  },
+  "repeatable_windows_acceptance_contract": {
+    "schema_version": 1,
+    "script": "tools/windows_release_acceptance_matrix.py",
+    "required_flag": "--confirm-disposable-vm",
+    "previous_installer_required": "--baseline-installer",
+    "existing_installation_refused": true,
+    "all_distributions": [
+      "source",
+      "onedir",
+      "portable",
+      "installer"
+    ],
+    "real_qtest_mouse_clicks": true,
+    "source_probe_mandatory_in_build": false,
+    "fresh_process_settings_reload": true,
+    "support_memory_history_gui_use_isolated_fixtures": true,
+    "baseline_install_upgrade_uninstall": true,
+    "untracked_user_file_preservation_test": true,
+    "nonce_bound_own_Data_only": true,
+    "helper_subprocess_working_directory_independent": true,
+    "native_services_and_events_read_only_check": true,
+    "native_required_for_acceptance": true,
+    "local_native_run_claimed": false,
+    "not_automated": [
+      "real disruptive service recovery",
+      "visual installer language and launch checkbox appearance",
+      "physical hardware repair effects"
+    ],
+    "regression_test": "tests/test_acceptance_w54.py",
+    "probe_contract_revision": 2,
+    "source_probe_mandatory_in_separate_release_acceptance": true
+  },
+  "wave54_protected_files_sha256": {
+    "app/command_catalog.py": "a1ce2c12830064a971bdc8b569fcc25e692aa0c559195a0c147653b7f250e4b0",
+    "app/storage_profiles.py": "455f46686eebb062e23c996b316e8d92b1b45d50f3212c2494618079475d6bdc",
+    "app/command_execution_policy.py": "80c463a9361b57c6ce6d2f5330f17db8eb1606540ea33145559ebbcaf34f9750",
+    "app/windows_quick_helpers.py": "94f0f5f3331aad513f55df49788ecf0d46d431e47343aba48d54d2d0cb917798",
+    "requirements.txt": "a7e85015bdd2244d0bc4d18de2cf9dbc52c31a4cf8cae0203b3f367aa54bc834",
+    "run_dev.bat": "a8e5bffb5f00bb31ec81b75baecc0fbf1fbab8805023c978fadd59cdcf0b70db",
+    "build_exe_onefile.bat": "b5989485c925e44cdd0e691f48e449fe0df3e76d4500af6974d25c9ec1797670",
+    "build_exe_onefile_conservative.bat": "ffb0d2b7018b1e13bc93b4c0e231e349424dc9069afd8a79aa037375aaf4b62b",
+    "build_all_windows.cmd": "5cdab694ff5cab1b42dbb25401bf5158c16ad8b41c70c7ebb0403ab32946971c",
+    "build_exe_onedir.cmd": "b1f9c52cb8baeeb67314f20314ffb5865076da69d67159e71f2e636b4c1c2943",
+    "build_portable_onefile.cmd": "fe108ce9bda93094a5d23d6038f103a933033fa5b868f5a1d95bf502a0caab6d",
+    "build_installer.cmd": "53f38c25b7355fde4193af64634ab146b5ced656dd0eee69097cb71aebf37b1e",
+    "tools/windows_installer_build_driver.py": "349cafe04b27c164803353fa8edc339796f737aaa77a6b664fc6364b9e5f0633",
+    "tools/windows_installer_preflight.py": "33171ae6ee8fe064cf6744f89d8716444c711139b559779b9969987d1a9405ed",
+    "installer/Sioni_Windows_Toolkit_Pro_1_8_2.iss": "3826bf5d9e2acd5cd7bce50717334c4ffea7cc5efe8abbb651cf2513af2f000e",
+    "app/assets/app_icon.ico": "62b4b51e8d899fb13097ee541f78c13a2b15f77185e5d9a53abeb7c2ccf2ca1b",
+    "app/assets/app_icon.png": "b1dfd1913b2672ba77cac45f5191dac0f5ff7bad24ba834653ea8290d41cacdc",
+    "app/assets/app_logo_help_about.png": "a84fc86108e58dfed275de9401d34bf5ce963cb63ba7bb64c0475c069faa9e5d",
+    "installer/assets/Sioni_Wizard_Logo.png": "522d13b89d3c12a4f9e96c166aa1fd12ba830d9690f4fe942c5105fa1db7955d"
+  },
+  "wave54_provenance": {
+    "basis_zip": "Sioni_Windows_Toolkit_Pro_1_8_1_W53_Audit_Inno7_UNCONFIRMED_TEST.zip",
+    "basis_sha256": "4b37f963cb3173be3441dc21b8605d58a3925824e0605aa9b36dd1bf7b0c897d",
+    "basis_status": "user confirmed W53",
+    "status": "UNCONFIRMED TEST",
+    "rollback": false
+  },
+  "version_promotion_contract": {
+    "schema_version": 1,
+    "from_version": "1.8.1",
+    "to_version": "1.8.2",
+    "build_contract": "SioniStandard2026-Wave54",
+    "functional_changes": false,
+    "basis_zip": "Sioni_Windows_Toolkit_Pro_1_8_1_W54_Recovery_Privacy_Acceptance_TEST.zip",
+    "basis_sha256": "d961510b5a60e6f8c93dfb6e20859e10c03d0cf2bbde76d8241a80af55e21558",
+    "basis_status": "UNCONFIRMED TEST",
+    "status": "UNCONFIRMED TEST",
+    "historical_reports_unchanged": true,
+    "native_windows_acceptance_pending": true,
+    "original_wave54_protected_files_sha256": {
+      "app/command_catalog.py": "a1ce2c12830064a971bdc8b569fcc25e692aa0c559195a0c147653b7f250e4b0",
+      "app/storage_profiles.py": "455f46686eebb062e23c996b316e8d92b1b45d50f3212c2494618079475d6bdc",
+      "app/command_execution_policy.py": "80c463a9361b57c6ce6d2f5330f17db8eb1606540ea33145559ebbcaf34f9750",
+      "app/windows_quick_helpers.py": "94f0f5f3331aad513f55df49788ecf0d46d431e47343aba48d54d2d0cb917798",
+      "requirements.txt": "a7e85015bdd2244d0bc4d18de2cf9dbc52c31a4cf8cae0203b3f367aa54bc834",
+      "run_dev.bat": "a8e5bffb5f00bb31ec81b75baecc0fbf1fbab8805023c978fadd59cdcf0b70db",
+      "build_exe_onefile.bat": "b5989485c925e44cdd0e691f48e449fe0df3e76d4500af6974d25c9ec1797670",
+      "build_exe_onefile_conservative.bat": "ffb0d2b7018b1e13bc93b4c0e231e349424dc9069afd8a79aa037375aaf4b62b",
+      "build_all_windows.cmd": "48e6aeebaeecb561fe7ca00e572cbda56cf919ec804c76abe91dfc70e59a7f29",
+      "build_exe_onedir.cmd": "48faa7f50d2cf709c28604b31d147be229162dd09d5d23419382f035321f53de",
+      "build_portable_onefile.cmd": "a20f849305284d1f1debf625ab3a4fb0b95c5a1e4374d95d08cade9353860217",
+      "build_installer.cmd": "0ab5045c0ef2e66787486e37a1fc5d6e046c12a6b0eda92be08002d6714a67d8",
+      "tools/windows_installer_build_driver.py": "349cafe04b27c164803353fa8edc339796f737aaa77a6b664fc6364b9e5f0633",
+      "tools/windows_installer_preflight.py": "8eaa9fedf12aca2cb6618556c8743f9b1391490d939cadab3b81b577f3309587",
+      "installer/Sioni_Windows_Toolkit_Pro_1_8_1.iss": "972db6c566af57e4c29831fdfc992b1adeeb2da581c3d55e121b3b8291b15e3a",
+      "app/assets/app_icon.ico": "62b4b51e8d899fb13097ee541f78c13a2b15f77185e5d9a53abeb7c2ccf2ca1b",
+      "app/assets/app_icon.png": "b1dfd1913b2672ba77cac45f5191dac0f5ff7bad24ba834653ea8290d41cacdc",
+      "app/assets/app_logo_help_about.png": "a84fc86108e58dfed275de9401d34bf5ce963cb63ba7bb64c0475c069faa9e5d",
+      "installer/assets/Sioni_Wizard_Logo.png": "522d13b89d3c12a4f9e96c166aa1fd12ba830d9690f4fe942c5105fa1db7955d"
+    },
+    "metadata_only_sources": {
+      "app/app_info.py": {
+        "source_path": "app/app_info.py",
+        "original_sha256": "35fad592e44167efbe7739b3dc5ce017a2be074142e00cfb7c943579d6f54bc4",
+        "current_sha256": "58da0d18078be12374eb70bd653e275c9f9b1dee8c33e53b0c15a9f86c9235ee"
+      },
+      "app/help_content.py": {
+        "source_path": "app/help_content.py",
+        "original_sha256": "e76d0eb5a772a7173d4b10c274469909bad643862b7b612aa5d4955227792909",
+        "current_sha256": "266412012905dcce5cbd4e979ad82431294546d236cc9b8a8012114f2760b376"
+      },
+      "build_all_windows.cmd": {
+        "source_path": "build_all_windows.cmd",
+        "original_sha256": "48e6aeebaeecb561fe7ca00e572cbda56cf919ec804c76abe91dfc70e59a7f29",
+        "current_sha256": "5cdab694ff5cab1b42dbb25401bf5158c16ad8b41c70c7ebb0403ab32946971c"
+      },
+      "build_exe_onedir.cmd": {
+        "source_path": "build_exe_onedir.cmd",
+        "original_sha256": "48faa7f50d2cf709c28604b31d147be229162dd09d5d23419382f035321f53de",
+        "current_sha256": "b1f9c52cb8baeeb67314f20314ffb5865076da69d67159e71f2e636b4c1c2943"
+      },
+      "build_installer.cmd": {
+        "source_path": "build_installer.cmd",
+        "original_sha256": "0ab5045c0ef2e66787486e37a1fc5d6e046c12a6b0eda92be08002d6714a67d8",
+        "current_sha256": "53f38c25b7355fde4193af64634ab146b5ced656dd0eee69097cb71aebf37b1e"
+      },
+      "build_portable_onefile.cmd": {
+        "source_path": "build_portable_onefile.cmd",
+        "original_sha256": "a20f849305284d1f1debf625ab3a4fb0b95c5a1e4374d95d08cade9353860217",
+        "current_sha256": "fe108ce9bda93094a5d23d6038f103a933033fa5b868f5a1d95bf502a0caab6d"
+      },
+      "installer/Sioni_Windows_Toolkit_Pro_1_8_2.iss": {
+        "source_path": "installer/Sioni_Windows_Toolkit_Pro_1_8_1.iss",
+        "original_sha256": "972db6c566af57e4c29831fdfc992b1adeeb2da581c3d55e121b3b8291b15e3a",
+        "current_sha256": "3826bf5d9e2acd5cd7bce50717334c4ffea7cc5efe8abbb651cf2513af2f000e"
+      },
+      "pyproject.toml": {
+        "source_path": "pyproject.toml",
+        "original_sha256": "a8e1c47690f5ef4d5bc22fbf55b63b62339afbb3f64b566fa49863f89fe0a26d",
+        "current_sha256": "28e663999c486f6e6c8580e361e0825f4e0a26447d5ea61c421d955e42e66929"
+      },
+      "tools/quality_gate.py": {
+        "source_path": "tools/quality_gate.py",
+        "original_sha256": "e80e807089b103e7f268e74b433460c9e300d577d0ae8bd3dcb78b1eb2cdb3bd",
+        "current_sha256": "eda554ae654e122d2ffb12ad362c75ea266108ba459d3cd3bbfe99674affec0c"
+      },
+      "tools/windows_distribution_build_driver.py": {
+        "source_path": "tools/windows_distribution_build_driver.py",
+        "original_sha256": "47f60b9cc8ca27750ebdb2541e3ead8c654965eec229e4d3d24dd32897fa6911",
+        "current_sha256": "70ade8738770c20349e2ccdf0328e33afdbf4a5966d0c9adbf5e58b05a7af5ce"
+      },
+      "tools/windows_installer_preflight.py": {
+        "source_path": "tools/windows_installer_preflight.py",
+        "original_sha256": "8eaa9fedf12aca2cb6618556c8743f9b1391490d939cadab3b81b577f3309587",
+        "current_sha256": "33171ae6ee8fe064cf6744f89d8716444c711139b559779b9969987d1a9405ed"
+      }
+    },
+    "unchanged_application_files_sha256": {
+      "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "app/acceptance_probe.py": "dbd9819c6adf87340f67a4d1f7dd4824644fcf421d12409a6abe3307212f49dc",
+      "app/acceptance_request.py": "0564a0b8bb98305efdd4b5cc46014fb473bd69551e1908fdd34e9f6e8c7f8682",
+      "app/acceptance_views.py": "c6bc94251dc35f49e49670d8a3dcd86ade57a6183f6aa14636083ab3ff1f8dba",
+      "app/admin_tools.py": "94ee6034b9197e9aa289980f0b9d87a2b0698cce9409e97fc60487e5a28e6919",
+      "app/app_selftest.py": "cb80bdbf108d8f8b6e212c16dc747e5e273facc7a67b3eaa5c20fe93427d6449",
+      "app/assets/action_dashboard.svg": "300ea40b258e128af3c690fe01824182cc6b88ab6e11cfa06302551cc12ed731",
+      "app/assets/app_icon.ico": "62b4b51e8d899fb13097ee541f78c13a2b15f77185e5d9a53abeb7c2ccf2ca1b",
+      "app/assets/app_icon.png": "b1dfd1913b2672ba77cac45f5191dac0f5ff7bad24ba834653ea8290d41cacdc",
+      "app/assets/app_icon.svg": "18592f2a11aa2ba9962895dc066981db9f63ba8ccda033661af02c2ee69908ad",
+      "app/assets/app_logo_help_about.png": "a84fc86108e58dfed275de9401d34bf5ce963cb63ba7bb64c0475c069faa9e5d",
+      "app/assets/cat_apps.svg": "865edf288c9ea976b1cb83432ed3c799c3d1b156a5ad69fc3b9d00407f70768f",
+      "app/assets/cat_backup.svg": "362f3cea1f7b8edf7de91d829605efd10e2071cd78d72c5e763ecdbf67a76be0",
+      "app/assets/cat_boot.svg": "4ab0a4f859249aba1e023340181bc64c63a9b0c31729a16a21144889f834ccf9",
+      "app/assets/cat_diag.svg": "e967cd3752f3aeb1066c1b48f269105193248d73a58a5afefba2a7125414e553",
+      "app/assets/cat_downloads.svg": "be228e63aef4a1b3e40df53d15da1219955e63d51465908ad24befa076add9de",
+      "app/assets/cat_drive.svg": "8b518488a64cae34cf12927bffb68c05801cd0ebc4230cb855421960d07eddfd",
+      "app/assets/cat_energy.svg": "10ca4d9371fc33fae34bf80668ea034c234c09e11aaf8284ce837b0ed121ef2f",
+      "app/assets/cat_energy_new.svg": "872004c1c4c7697faa2755020a46c699d09e47c35c94040402a465785aa345f9",
+      "app/assets/cat_hardware.svg": "8a7d3a99fb6ed6286e2bf6f04b0682ab053ed9f8ad65807397209128a4987652",
+      "app/assets/cat_internet.svg": "ff517d0578b3b6f400fe25688dedb0c5e47657f66e14748fae12b201112c7861",
+      "app/assets/cat_network.svg": "63d92449fde1d5a5b1728ff6d50c9e8a755e40fa86731444a5c4b458466e4b0e",
+      "app/assets/cat_plugins.svg": "431c884b096175ebd3a15b20c3cb4445bd681aad9afe9e5bee8a74934bbcf9ea",
+      "app/assets/cat_plugins_128.png": "f8d0ec495a7d2db33d606f39b2254dc58897a857bc3b906b71590f3a1efd62f5",
+      "app/assets/cat_plugins_16.png": "ea38af888efa2cc7818540f4483c98e5b62048af75eec2d24bca6290e5df5e44",
+      "app/assets/cat_plugins_20.png": "526666a097741b9d95790f780ee2293039233e24a452f758fe08d585a8d6ca79",
+      "app/assets/cat_plugins_24.png": "a2ba323422068f36589a76cf6160d07201bea343491a90c1b6c318e74ed8c27e",
+      "app/assets/cat_plugins_256.png": "5f8e08b084c62b6cafa3647830b8ad3811bcd3f8e2330072a77f974260536f34",
+      "app/assets/cat_plugins_32.png": "e556b29bf4d048e78c2d58f43e66be409cdec6a92c24f48164801b48e58a5b49",
+      "app/assets/cat_plugins_48.png": "aad798997337b22aa4ce07700712a132e9217c45e84a62509e69091ce1762720",
+      "app/assets/cat_plugins_512.png": "8833357c2a9e075b06bb62cf37c0981ba9b7b83bb614056cfc4dcf34697aef1f",
+      "app/assets/cat_plugins_64.png": "60f39e11b878274aec6d8ccd7fd563b7cd5cb410d21d67dc3e7a7a446821924b",
+      "app/assets/cat_power.svg": "2294ad8fdfc4b15bf0d7d84558904d155bce35ce6d4d4668753b6fb6464fa5b3",
+      "app/assets/cat_privacy.svg": "df2012aa6906e9bccdf432f21a69c77b3c47ee7857e5595bacee671adaffe8cd",
+      "app/assets/cat_quick.svg": "2dfc60a24b2636df1947372f4e4650e68819f4721f72163f18bd9f1b74a8b2de",
+      "app/assets/cat_security.svg": "d25c3a587d13078c9ed0ee89065564b2727ed7b04edcf0c08859cf1b241747f5",
+      "app/assets/cat_status.svg": "ed4a94c6ee31bd3aa5004d620b4465d202b938f477ad56b62746555e0c84c632",
+      "app/assets/cat_system.svg": "70738931a44aaed75c397d79549f39f4a28750b9306b06e7c39ec64610ec01b1",
+      "app/assets/cat_tools.svg": "ceaafeddf265b8bc4dbe6e5462055664fc68f2fe1ec063c485ebff91befbd5ef",
+      "app/assets/cat_update.svg": "8fd3fe97e050aebea89c29be28bcc8b0009f6dcfb22afb037c8b659b5f1f9269",
+      "app/assets/ico_admin.svg": "d7ed9c1e79f9903322a36dab5a2a709c6d182c9f36049280c155c52d6b247525",
+      "app/assets/ico_admin_bad.svg": "b2c1b8536296a4486f09a639d6293a9ca8b5b7a16c721486bb4922fda0f29403",
+      "app/assets/ico_admin_good.svg": "b8a2a07dbe161bda2f02003e47eabc2e5a745ff9ce2d2a92cacc083803a08717",
+      "app/assets/ico_admin_status_good_green.svg": "ff7d08325a95aae7108a2d684c4eeb191e598f73c9ef81b1fa7775373ec46ad4",
+      "app/assets/ico_assistant.svg": "4821ab4536ab9b8bb84d38c7d7b03b39cf03c63c82cd98f152882b8dd62ed961",
+      "app/assets/ico_clear.svg": "b7a8e075662603d21f0e9e525fe8f848c7acad49d0de16736e084678d48907f0",
+      "app/assets/ico_clear_white.svg": "9d7ddfa883b648691e027b7c2b21392b94cf27c9e111e9ad1da6ac48333c96e9",
+      "app/assets/ico_close.svg": "bb81d411cb3145298541b7ba6b0210372451eb03c234cb5fb48726fa1fa1c053",
+      "app/assets/ico_collapse.svg": "9a6281c63b85d924bda6f227c0d8f4f08c6b642d334976503aae8217d8d86971",
+      "app/assets/ico_copy.svg": "0c35a32a98736461a03b0dbd868ccad6c52ad00e4a597bec6ca767082971093a",
+      "app/assets/ico_dashboard.svg": "9979d3c0fdb556cb8993fdeac973bea342e0df040fb79d1a9de0283d358a13e3",
+      "app/assets/ico_device.svg": "c90af8071ee26123dbe49827a36b4fde40935be7d831bb57a80965d9b16039fd",
+      "app/assets/ico_donate.svg": "9fd12b008e2d740379e64e12c713817b9c89b17b7d49a65774c2b780cd37c496",
+      "app/assets/ico_event.svg": "c2e119e674006be9d61844d6d27a22c1f9fb7582fcaf2d0a4e65ee80a9c1b22a",
+      "app/assets/ico_export.svg": "b40b6fb097d3b0f81069690289190f1f8aaea820d06eda6d4996fd06de9dc1ce",
+      "app/assets/ico_folder.svg": "5d9650015482fa1fd0faf20042fff04064e44d32b750023118c074ddaa17942d",
+      "app/assets/ico_info.svg": "9abba3ea42e7142152ddef714fce441157677ff4c3e15608793512ff3910deae",
+      "app/assets/ico_log.svg": "1ee94d300b384df2e258665e5e8f57b4ef27f0505b8683839bd39ab3b0c40407",
+      "app/assets/ico_play.svg": "a9a3eae4200147c28259f91be2a3885641514d5b742e9799897cfb323f41e40f",
+      "app/assets/ico_plugin.svg": "431c884b096175ebd3a15b20c3cb4445bd681aad9afe9e5bee8a74934bbcf9ea",
+      "app/assets/ico_plugin_128.png": "f8d0ec495a7d2db33d606f39b2254dc58897a857bc3b906b71590f3a1efd62f5",
+      "app/assets/ico_plugin_16.png": "ea38af888efa2cc7818540f4483c98e5b62048af75eec2d24bca6290e5df5e44",
+      "app/assets/ico_plugin_20.png": "526666a097741b9d95790f780ee2293039233e24a452f758fe08d585a8d6ca79",
+      "app/assets/ico_plugin_24.png": "a2ba323422068f36589a76cf6160d07201bea343491a90c1b6c318e74ed8c27e",
+      "app/assets/ico_plugin_256.png": "5f8e08b084c62b6cafa3647830b8ad3811bcd3f8e2330072a77f974260536f34",
+      "app/assets/ico_plugin_32.png": "e556b29bf4d048e78c2d58f43e66be409cdec6a92c24f48164801b48e58a5b49",
+      "app/assets/ico_plugin_48.png": "aad798997337b22aa4ce07700712a132e9217c45e84a62509e69091ce1762720",
+      "app/assets/ico_plugin_512.png": "8833357c2a9e075b06bb62cf37c0981ba9b7b83bb614056cfc4dcf34697aef1f",
+      "app/assets/ico_plugin_64.png": "60f39e11b878274aec6d8ccd7fd563b7cd5cb410d21d67dc3e7a7a446821924b",
+      "app/assets/ico_refresh.svg": "61531800c225b25e07cbe082b0bf4474e50e0e96fe2e9148ccd2c309244cf24d",
+      "app/assets/ico_reliability.svg": "595b6fb2ddd44f9a4533953accb5a744a0f24d4b6741c1afa87f5dd367c2dbe6",
+      "app/assets/ico_report.svg": "fba8e2b5957f52672dec521b88d619b5ff2f0876920f86ea13e7c4f1daebe895",
+      "app/assets/ico_save.svg": "67e0fa9029c88ced1a59c8fa0acd72d77892e148de06c0350a84403942c77055",
+      "app/assets/ico_search.svg": "1a5c9cb3701a84439fed2f986a1b571036519f2f2e2413abfd93b0773f49570f",
+      "app/assets/ico_settings.svg": "054142342abeaf4f3310e1e2c415f4789dc9f4f6b0271787a00217e9a4c19477",
+      "app/assets/ico_status_admin.svg": "cf2e43da41c1312f46c40205516eb62663d33872ff3781c0337e26cf64aa7381",
+      "app/assets/ico_status_cpu.svg": "1564170ee0d5db4274ba0bcf080b776659b97c8ddb4804cfeff9225c5c2973dd",
+      "app/assets/ico_status_disk.svg": "e41fb2f651f78bbe352cb1c08fd3665aea76390d7947588960f0b0f9fad41cdd",
+      "app/assets/ico_status_gpu.svg": "8a7982e41980c3325dd4c45766e5a343d7408ee22cbb12e94da2a8754d2fb867",
+      "app/assets/ico_status_history.svg": "b16637da7e509968d7ba33fc964a5672f757d46a6ea1248503c32633c4c6416d",
+      "app/assets/ico_status_internet.svg": "9defc81c7c9c520ba5fdc7ed2827a3175d4a417b770b4fce3b8cc10762f2d0f0",
+      "app/assets/ico_status_lock.svg": "d4b4c217a779e90d271265138038fb57dcb0f08107b7dc47b99ca18b10f566e4",
+      "app/assets/ico_status_protection.svg": "19fe8a1c326851c9b7ce2ea6640d5b73c07f5e6210584b950b172cc25e3fc72a",
+      "app/assets/ico_status_ram.svg": "5c7ab213da7684d5cadc52a2e3017c3173abf8a5705de721333e2a323958a5bb",
+      "app/assets/ico_status_ready.svg": "241ffea7d04fe4578207fe1cca5b39de031900ddb4233d00935999bf9f0e1b98",
+      "app/assets/ico_status_restart.svg": "413ddbdc9f2f32e1bb00673135789dc97e247cb61ea40d52e476640c1ef10edd",
+      "app/assets/ico_status_restore.svg": "0df1ba03ed6124064a8d3f3325aa9159c8aa39e688768711b60c361bfdaa1219",
+      "app/assets/ico_status_storage_free.svg": "39179741b30638c9339bf29c7191da98155102a638fc94ca6229e8144e45970b",
+      "app/assets/ico_status_storage_total.svg": "94af9c719713cb115bbd38996700d1a5c81077f0a5c46139bd7b8d4d0c886d33",
+      "app/assets/ico_status_update.svg": "6caa96af1a2346e9dd92226209e71e76a4c31feb2a2fe59c68f21636f0fba175",
+      "app/assets/ico_status_windows.svg": "fb9d24f542e9ec34aa3c1f6c35d51d89247de5ae32da67aa89a3f961629ebf64",
+      "app/assets/ico_support.svg": "fbd621c327f53a5f91f6856011b666abdfa07f3c64e05842e2cd294d6b51524a",
+      "app/assets/ico_task.svg": "edb726168b323f77005510d149f52e3bf79e70b01fa3f37327fbf9f0d4688dda",
+      "app/assets/ico_terminal.svg": "b4957c3dee631de8a4d3eaf8850e6933350267bcc8b825d1c141b02f5265f828",
+      "app/assets/ico_theme_moon.svg": "302bf7c011ac06a70c94ecd2369369f7df12b0ddf01f26a0a49dc40b77b42897",
+      "app/assets/ico_theme_sun.svg": "0930fad6a6b478fe239c55afe556b3a1f42e4c194c3a948b55b87240f4488412",
+      "app/assets/ico_update_history.svg": "aeeec9678488ba7a1604fea000a355061944ff42394d59f41b171ade30dd00e9",
+      "app/assets/ico_update_services.svg": "6d81578e8dc84480d79de87c1aea86aa8eff779c48783eb65d1547acc3098087",
+      "app/assets/ico_update_settings.svg": "b3c9c4db05ba499e87575f79550c657115e90225b8709ff43995c4cb06d67a38",
+      "app/assets/ico_update_troubleshoot.svg": "28a01ab9db023cf7aa635969ffe3a1eca114afe89b8362b5102b8500e81997b9",
+      "app/assets/sioni_winrepair_logo.svg": "1833ddff8fb538db76984dd01d551fb2c6c569a29ac49892ec4238ac532d8ca6",
+      "app/assets/sioni_winrepair_logo_iconrefresh.svg": "33bedefcf1c332a6cb5802a617a24f1c905bf64183e252096354fcd9a4a9dfc4",
+      "app/assistant_advisor.py": "24096e26cc90d08ca1f57d061750f681b7da300ee7c1a247f21ab29a0ac6fe5d",
+      "app/atomic_io.py": "b2994555fa8ac1565cd35722a7b91126a3b0ff7b3df3be7e6ef0bbf8b499f860",
+      "app/command_catalog.py": "a1ce2c12830064a971bdc8b569fcc25e692aa0c559195a0c147653b7f250e4b0",
+      "app/command_execution_policy.py": "80c463a9361b57c6ce6d2f5330f17db8eb1606540ea33145559ebbcaf34f9750",
+      "app/command_localization.py": "c09e9a608d7c21f32697b7600b95c08d753f93135bdf640a2ad78cfcccf0dc9c",
+      "app/command_progress.py": "4b3e5762b78d8a91844e90393f141dab00932d4fa7b2e0f687cc4f744050c839",
+      "app/console_encoding.py": "4d6c8ac542acba123a48b7c492ac724d1b5f09db59c207af477327df616bcbf1",
+      "app/device_driver_check.py": "2187ef09077a5cdbde6eaf4ff67dcb36ac510576b178ce26f0019a892ece483d",
+      "app/diagnostic_views.py": "8fbd1976a8039a6058bd7979e31dd1463500a3f7ad9e5acfcc8b418eec9bf7e8",
+      "app/diagnostics.py": "142c41ecd79e20e86511034777b0cba238f63e8a90d19a72ea0b53599f727b76",
+      "app/dialog_lifecycle.py": "c796a8d3a7b39f3f4efae66e598ea83fd43192903a284d6327505f9050e2ad03",
+      "app/history_store.py": "e22dbcf8c9a943f1c4a443ffe902d45d7e0bf1f6f99f27813ca7d2c2338b71c9",
+      "app/locales/de.json": "43cf08cd8c1f65cab46390bd1003209915f8a7e4f38bb62e251498fc3202cdd7",
+      "app/locales/en.json": "c10e84c10dea7a8dd6697de9658513ba4742c2badb00bceff0398c3c40114bc1",
+      "app/locales/es.json": "1188441ed0eb29021c6e38ef703e2479df2d3e0eac9c6590738c168e5a20f4e7",
+      "app/locales/fr.json": "e23ee94d307b3463a8dffe82d6c43ed3c846e5a22a2acce48d009648269d6a37",
+      "app/locales/it.json": "a99070261609557ae6ec94620f98368d74669b54e7c915fe46591cdcbbdb63e0",
+      "app/locales/pt.json": "4cdbaaf686fa655fc5a7aa142aa274ecd95707e126b13c6204efcc6f57bbaf53",
+      "app/localization.py": "c159ef26fae68eed2311f22a127ca9db55cd14c22210d3adfae07a4f01e8d7ba",
+      "app/localization_audit.py": "9c98d67857f3581fa4270e221364e7dd879bf9f69db7c22e918f3109218448db",
+      "app/logging_core.py": "4f0341d90c087811c50dbbfd4953a87c2ba388e1a69f933eaa5e70f5279aa9e2",
+      "app/main_window.py": "506d32a854cdcec8088953af16020f58587643acbcb30365ff5a29ae927e2737",
+      "app/memory_diagnostics.py": "b6fc1e59d3d1fd9c3277d4e3d05f5aff57934eeefc25fe0c828a96c039c411f1",
+      "app/os_compat.py": "73c92bcae6abc6025f6bb5ab7d84241a8e50437d66f3b87d870f7c74333fbcb1",
+      "app/output_analysis.py": "9b3b9e6044cfe2c8d8111bd54068b2226aa3cfd666db615cdbf2803bfb30bf48",
+      "app/output_analysis.py.orig": "2d99ee15b071cd811696e640d5f7a2a744503744ab0b4d0c0710e89e815a1e9a",
+      "app/plugin_system.py": "bc976ba06a9e02f052e8b254fd063b64e780510f0a8134338f5e11423fde3368",
+      "app/preflight.py": "731a43f03c42c82df7221940854d819f7237582c89b782b2562f6a48c85fc976",
+      "app/process_capture.py": "6edf55f337b4e720c9c98d538ddceb8631b9135a34590ef7255ba1b3c86c3b26",
+      "app/process_lifecycle.py": "6e99b8fa4ce3530eaa9e48a8a644224c22078596ef3546e9eff6da5643902e40",
+      "app/process_runner.py": "e892f06a7cceafa71c0a076900af9a9df1ca7a491f8562b257fea78dc7419bb2",
+      "app/progress_lifecycle.py": "7e2b6a29c470d9629054b15c28930c21989e5b262e64ca3be0bbb0b5542f91e1",
+      "app/release_resources.py": "1d8aef2a9bc5e084b3c4b6a7729029fb488c3388804ba8a887fd1e03f7614e7d",
+      "app/report_paths.py": "7f373f0d015b3d58649181a0b2ed7fb0fd800934ae042622984651b67304c7cb",
+      "app/restore_points.py": "ac9bca2393c2e58c57a18c2a8f1f15f5ada022cc77c7459ead57d9b77bf11715",
+      "app/runtime_audit_manifest.py": "67f6b92bbf9add521dcdc7c89c01d93d88e799a4c7fecc293fed9a5062b5cb2e",
+      "app/runtime_paths.py": "a3efe495172de008430559ba87a74e080888502cd9f5e1cf99b2e9f4012e9a92",
+      "app/service_recovery.py": "b21b6a231ead3e18c9cf04c455027259110dcff3b2279dcfabdce8349bb294a6",
+      "app/service_recovery_qt.py": "45da6fc381fed794a21f75997874a91d22ae85c5d0283833e4e8913fa349425c",
+      "app/session_report.py": "c15b6afb10f82c7cc902275b9e1b405c9a9a2b493afed679ac238f8c4cb495f8",
+      "app/settings_store.py": "703433380b96184200418998aca14bab142352985779fc53f198f642fd4dc12b",
+      "app/shutdown_lifecycle.py": "a3521fee0df1d9f979e64acd4bc7dc473c8a25184ee832df5f8bfb3b60ae804e",
+      "app/status_dashboard.py": "87236ad18560740e61ed1a3c985d597e8cfc1439536b6ed28d5e1fec953836f1",
+      "app/storage_profiles.py": "455f46686eebb062e23c996b316e8d92b1b45d50f3212c2494618079475d6bdc",
+      "app/styles.py": "cd03bf2ca0b519a25b2777ff534b4863f9decc9672126aa6fb14aef7dee20df0",
+      "app/support_package.py": "fa07ca10dad2ba922d09957e2a83b0602945f08068cc421666ce3b4ce6bace5e",
+      "app/support_privacy.py": "443eb85da09075204e9dec996490c7d79a1b9c43cb518cfe3d2c72cbd9397159",
+      "app/thread_lifecycle.py": "379595a1f86387563f2ddbe084794593fa3ee95acf9721bea95421be5c74aa27",
+      "app/trust_content.py": "ee54b97ccc06d6d1ad6b2e724f0e3ebe25ebd87bdf87f8d620489ade4c6dcccb",
+      "app/view_sorting.py": "2f7ab886e1751c491ac0142fd8b425d9a90cfcabdda7643c0c1f99fc9099e3d2",
+      "app/widgets.py": "dac9e986a01108c9799cfa520df83f8e4a261ff51c3c0453a31f4d6edf67accd",
+      "app/windows_event_analysis.py": "4ffe29c0aac5b781b727b3ba32a81b683e8ddb41a12dc7d168e8be4586caa01a",
+      "app/windows_process_isolation.py": "2293b8d51e4ace21178ae9ade37d3f645bd14d4ab0a9098b95076ac847cdfea2",
+      "app/windows_quick_helpers.py": "94f0f5f3331aad513f55df49788ecf0d46d431e47343aba48d54d2d0cb917798",
+      "app/windows_system_tools.py": "559bef537d7002cfe8c690696afd004a87587a779754130eccd85ab694b8ce62",
+      "app/windows_update_center.py": "746e1f679327c1069ea2693fb3a6eacbf5e9a1a41267d2ca04465b5621df383d",
+      "build_exe_onefile.bat": "b5989485c925e44cdd0e691f48e449fe0df3e76d4500af6974d25c9ec1797670",
+      "build_exe_onefile_conservative.bat": "ffb0d2b7018b1e13bc93b4c0e231e349424dc9069afd8a79aa037375aaf4b62b",
+      "installer/assets/Sioni_Wizard_Logo.png": "522d13b89d3c12a4f9e96c166aa1fd12ba830d9690f4fe942c5105fa1db7955d",
+      "main.py": "32350a6209eee889f37fcab155c475c4c8511bc910c8d8783499ca6c4091958e",
+      "requirements.txt": "a7e85015bdd2244d0bc4d18de2cf9dbc52c31a4cf8cae0203b3f367aa54bc834",
+      "run_dev.bat": "a8e5bffb5f00bb31ec81b75baecc0fbf1fbab8805023c978fadd59cdcf0b70db",
+      "tools/distribution_integrity.py": "9c5bd46c8bc27a50ec08fb86bf40c61db36923fdaae4b32e7e7163def4922a22",
+      "tools/inno_setup7.py": "ca687e0ced66376b1d457c613d1a19a822ae80b9379c3a94c56c2a0930618dd2",
+      "tools/w54_contract_checks.py": "ca30f8fbed59049daf341b8b9d1367fba4897dbede0dc72093b03b24c9d8caef",
+      "tools/windows_app_acceptance.py": "88307c8c96e2be2768cab94f2ceb3f3e0d26fb463799f65853a459c13f8c1146",
+      "tools/windows_installer_build_driver.py": "349cafe04b27c164803353fa8edc339796f737aaa77a6b664fc6364b9e5f0633",
+      "tools/windows_release_acceptance_matrix.py": "62e674df64e50f0f02954ef81d3ec3e4b34f656b758c9b3d206fa598b709faa8",
+      "tools/windows_service_contract_smoke.py": "782f31dfc9a4927e8c1e292e0c10fd00aadcaba3df4702116fca91de989a50c1",
+      "tools/windows_sorting_smoke_test.py": "291d6c95513b9a3fff1ae4eca9f5b44e2e48025a6327a74f2b0ea0ede43b48f4"
+    },
+    "regression_test": "tests/test_version_182_promotion_contract.py"
+  },
+  "package_revision": "W54_INSTALLER_W53_RESTORE_FIX2",
+  "acceptance_startup_contract": {
+    "schema_version": 1,
+    "package_revision": "W54_ACCEPTANCE_FIX1",
+    "probe_contract_revision": 2,
+    "basis_zip": "Sioni_Windows_Toolkit_Pro_1_8_2_W54_Recovery_Privacy_Acceptance_TEST.zip",
+    "basis_sha256": "5d0b91ad4731f5a36a808aa055e1b906812eb8932930ce0d4e7fdbb757b2a604",
+    "scope": "Fix erroneous command-list preconditions in mandatory isolated app acceptance; no runtime sorting/UI change",
+    "startup_single_row_validated_against_actual_filtered_catalogue": true,
+    "all_commands_selected_by_real_sidebar_click_before_sort_test": true,
+    "all_commands_id": "__all__",
+    "sort_dataset_min_rows": 2,
+    "both_sort_directions_required": true,
+    "title_id_binding_required": true,
+    "qt_slot_errors_fail_immediately": true,
+    "gui_wait_timeout_ms": 5000,
+    "old_probe_report_rejected": true,
+    "native_test_mandatory": true,
+    "local_native_execution_claimed": false,
+    "regression_test": "tests/test_acceptance_startup_contract.py",
+    "semantic_replay": "tools/acceptance_startup_regression.py",
+    "approved_existing_source_deltas": {
+      "app/acceptance_probe.py": {
+        "before": "dbd9819c6adf87340f67a4d1f7dd4824644fcf421d12409a6abe3307212f49dc",
+        "after": "2f46fe6790e92e3c27ec9e05e616501dff7bf4f287306ca4f4d11ea5c9e7adce"
+      },
+      "tools/windows_app_acceptance.py": {
+        "before": "88307c8c96e2be2768cab94f2ceb3f3e0d26fb463799f65853a459c13f8c1146",
+        "after": "99ec3ef931487f833cef43a21e9dbabca5efe77498def6971c8f246f11d65c2e"
+      },
+      "tools/w54_contract_checks.py": {
+        "before": "ca30f8fbed59049daf341b8b9d1367fba4897dbede0dc72093b03b24c9d8caef",
+        "after": "344e768b62ab689208aa1e6371a36bf822e76f0f96a308e8b01107837e920527"
+      }
+    },
+    "coding_manifest": {
+      "file": "CODING_MANIFEST_2026.md",
+      "version": "1.0",
+      "sha256": "853e3e4e70235687bee9ad739e3e2f545bdc99be9e8ab4ac6d70f72a20084bb0"
+    }
+  },
+  "installer_reference_restore_contract": {
+    "schema_version": 1,
+    "package_revision": "W54_INSTALLER_W53_RESTORE_FIX2",
+    "authorisation": "User explicitly requires the functioning 1.8.1 installer/build path; no experiments.",
+    "basis_zip": "Sioni_Windows_Toolkit_Pro_1_8_2_W54_AcceptanceStartup_FIX1_TEST.zip",
+    "basis_sha256": "414129ab1111a81e29201569796684eb28a3301b6b160b3befc8d32dd24c00a3",
+    "installer_reference_zip": "Sioni_Windows_Toolkit_Pro_1_8_1_W53_Audit_Inno7_UNCONFIRMED_TEST.zip",
+    "installer_reference_sha256": "4b37f963cb3173be3441dc21b8605d58a3925824e0605aa9b36dd1bf7b0c897d",
+    "normal_build_reference_version": "1.8.1 W53",
+    "current_app_version": "1.8.2",
+    "application_python_changes": false,
+    "whole_application_rollback": false,
+    "added_w54_app_acceptance_removed_from_normal_build": true,
+    "original_w53_qt_sort_smoke_retained": true,
+    "release_acceptance_still_required": true,
+    "application_acceptance_status": "FAILED_ON_USER_WINDOWS_UNRESOLVED",
+    "known_error": "libshiboken: Internal C++ object (PySide6.QtWidgets.QTableWidget) already deleted.",
+    "native_windows_build_performed_here": false,
+    "reference_files": {
+      "build_installer.cmd": {
+        "reference_path": "build_installer.cmd",
+        "reference_sha256": "0ab5045c0ef2e66787486e37a1fc5d6e046c12a6b0eda92be08002d6714a67d8",
+        "normalize_version_only": true
+      },
+      "build_all_windows.cmd": {
+        "reference_path": "build_all_windows.cmd",
+        "reference_sha256": "48e6aeebaeecb561fe7ca00e572cbda56cf919ec804c76abe91dfc70e59a7f29",
+        "normalize_version_only": true
+      },
+      "build_exe_onedir.cmd": {
+        "reference_path": "build_exe_onedir.cmd",
+        "reference_sha256": "48faa7f50d2cf709c28604b31d147be229162dd09d5d23419382f035321f53de",
+        "normalize_version_only": true
+      },
+      "build_portable_onefile.cmd": {
+        "reference_path": "build_portable_onefile.cmd",
+        "reference_sha256": "a20f849305284d1f1debf625ab3a4fb0b95c5a1e4374d95d08cade9353860217",
+        "normalize_version_only": true
+      },
+      "run_dev.bat": {
+        "reference_path": "run_dev.bat",
+        "reference_sha256": "a8e5bffb5f00bb31ec81b75baecc0fbf1fbab8805023c978fadd59cdcf0b70db",
+        "normalize_version_only": false
+      },
+      "build_exe_onefile.bat": {
+        "reference_path": "build_exe_onefile.bat",
+        "reference_sha256": "b5989485c925e44cdd0e691f48e449fe0df3e76d4500af6974d25c9ec1797670",
+        "normalize_version_only": false
+      },
+      "build_exe_onefile_conservative.bat": {
+        "reference_path": "build_exe_onefile_conservative.bat",
+        "reference_sha256": "ffb0d2b7018b1e13bc93b4c0e231e349424dc9069afd8a79aa037375aaf4b62b",
+        "normalize_version_only": false
+      },
+      "requirements.txt": {
+        "reference_path": "requirements.txt",
+        "reference_sha256": "a7e85015bdd2244d0bc4d18de2cf9dbc52c31a4cf8cae0203b3f367aa54bc834",
+        "normalize_version_only": false
+      },
+      "tools/windows_distribution_build_driver.py": {
+        "reference_path": "tools/windows_distribution_build_driver.py",
+        "reference_sha256": "b25dc52daefe04e0689b4f178ee64f567d6173b85709e627aea672e277de2ad3",
+        "normalize_version_only": true
+      },
+      "tools/windows_installer_build_driver.py": {
+        "reference_path": "tools/windows_installer_build_driver.py",
+        "reference_sha256": "349cafe04b27c164803353fa8edc339796f737aaa77a6b664fc6364b9e5f0633",
+        "normalize_version_only": false
+      },
+      "tools/windows_installer_preflight.py": {
+        "reference_path": "tools/windows_installer_preflight.py",
+        "reference_sha256": "8eaa9fedf12aca2cb6618556c8743f9b1391490d939cadab3b81b577f3309587",
+        "normalize_version_only": true
+      },
+      "tools/inno_setup7.py": {
+        "reference_path": "tools/inno_setup7.py",
+        "reference_sha256": "ca687e0ced66376b1d457c613d1a19a822ae80b9379c3a94c56c2a0930618dd2",
+        "normalize_version_only": false
+      },
+      "tools/distribution_integrity.py": {
+        "reference_path": "tools/distribution_integrity.py",
+        "reference_sha256": "9c5bd46c8bc27a50ec08fb86bf40c61db36923fdaae4b32e7e7163def4922a22",
+        "normalize_version_only": false
+      },
+      "tools/windows_release_pipeline.py": {
+        "reference_path": "tools/windows_release_pipeline.py",
+        "reference_sha256": "2b9519b284c132daae70c12f0499abcd9454b061a7877c67226eb26c820046bd",
+        "normalize_version_only": false
+      },
+      "tools/windows_release_acceptance.py": {
+        "reference_path": "tools/windows_release_acceptance.py",
+        "reference_sha256": "51e68f5cba6981a669dfcafbe2b88f2a49bfe708ef09a17bb811a99709536f9f",
+        "normalize_version_only": false
+      },
+      "tools/windows_exe_audit.py": {
+        "reference_path": "tools/windows_exe_audit.py",
+        "reference_sha256": "1b30dfcfd7e3b6dfb1cfe6eb768718a736742d78e15f53aadd4ed40b0a3e0724",
+        "normalize_version_only": false
+      },
+      "tools/windows_installer_smoke_test.py": {
+        "reference_path": "tools/windows_installer_smoke_test.py",
+        "reference_sha256": "e7b39ba5ed796caab88f0a29b2765c4d4aec873018b249289e70c379fc6a6f9a",
+        "normalize_version_only": false
+      },
+      "tools/windows_sorting_smoke_test.py": {
+        "reference_path": "tools/windows_sorting_smoke_test.py",
+        "reference_sha256": "291d6c95513b9a3fff1ae4eca9f5b44e2e48025a6327a74f2b0ea0ede43b48f4",
+        "normalize_version_only": false
+      },
+      "tools/release_source_contract.py": {
+        "reference_path": "tools/release_source_contract.py",
+        "reference_sha256": "4ae1c35244ddc2273e3aaa29886bf78bb32f6456dfef542870ae80f511032898",
+        "normalize_version_only": false
+      },
+      "installer/smoke_test_installer.cmd": {
+        "reference_path": "installer/smoke_test_installer.cmd",
+        "reference_sha256": "64f4f6a9f3b2bfe636edb6635e94033772edaf66de62858b6603418d05a59587",
+        "normalize_version_only": false
+      },
+      "installer/Sioni_Windows_Toolkit_Pro_1_8_2.iss": {
+        "reference_path": "installer/Sioni_Windows_Toolkit_Pro_1_8_1.iss",
+        "reference_sha256": "972db6c566af57e4c29831fdfc992b1adeeb2da581c3d55e121b3b8291b15e3a",
+        "normalize_version_only": true
+      },
+      "app/assets/app_icon.ico": {
+        "reference_path": "app/assets/app_icon.ico",
+        "reference_sha256": "62b4b51e8d899fb13097ee541f78c13a2b15f77185e5d9a53abeb7c2ccf2ca1b",
+        "normalize_version_only": false
+      },
+      "app/assets/app_icon.png": {
+        "reference_path": "app/assets/app_icon.png",
+        "reference_sha256": "b1dfd1913b2672ba77cac45f5191dac0f5ff7bad24ba834653ea8290d41cacdc",
+        "normalize_version_only": false
+      },
+      "app/assets/app_logo_help_about.png": {
+        "reference_path": "app/assets/app_logo_help_about.png",
+        "reference_sha256": "a84fc86108e58dfed275de9401d34bf5ce963cb63ba7bb64c0475c069faa9e5d",
+        "normalize_version_only": false
+      },
+      "installer/assets/Sioni_Wizard_Logo.png": {
+        "reference_path": "installer/assets/Sioni_Wizard_Logo.png",
+        "reference_sha256": "522d13b89d3c12a4f9e96c166aa1fd12ba830d9690f4fe942c5105fa1db7955d",
+        "normalize_version_only": false
+      }
+    },
+    "approved_existing_source_deltas": {
+      "tools/windows_distribution_build_driver.py": {
+        "before": "70ade8738770c20349e2ccdf0328e33afdbf4a5966d0c9adbf5e58b05a7af5ce",
+        "after": "f06b13c4b3b6a72e99998c58d0ad1c9521195ed6663f6fa0b4b5f49fd1d4542a"
+      },
+      "tools/w54_contract_checks.py": {
+        "before": "344e768b62ab689208aa1e6371a36bf822e76f0f96a308e8b01107837e920527",
+        "after": "693c25cf3d8923f5d218246c0c9cda636b4b50c2ce30ac7ba179a5075674cab7"
+      }
+    },
+    "regression_test": "tests/test_installer_w53_restore_contract.py"
+  },
+  "revision_190_contract": {
+    "candidate": "UEBERARBEITET_TEST1",
+    "basis_sha256": "a8893efa62bd74af9f1bee6195d55d90448df779a0ec5dedbb641839265b7558",
+    "command_count": 101,
+    "new_commands": false,
+    "build_runs_tests": false,
+    "native_windows_acceptance": "PENDING",
+    "delta_manifest": "CHANGE_MANIFEST_1_9_0.json"
+  },
+  "revision_200_contract": {
+    "candidate": "2.0.0_TEST1",
+    "basis_sha256": "d908b59c737717e4ec26afa61c150f8b0d705f587b9eb87431b7def38634963a",
+    "command_count": 101,
+    "new_commands": false,
+    "build_runs_tests": false,
+    "native_windows_acceptance": "PENDING",
+    "delta_manifest": "CHANGE_MANIFEST_2_0_0.json"
+  },
+  "revision_201_contract": {
+    "candidate": "2.0.1_TEST1",
+    "basis_sha256": "eaeb2d2c6c94e40be905fd6845236af4dcfe0842ca357ae613ba670a8650b84c",
+    "delta_manifest": "CHANGE_MANIFEST_2_0_1.json",
+    "native_windows_acceptance": "PENDING",
+    "scope": "Version correction; logical command ordering from 2.0.0 TEST4 preserved"
+  },
+  "revision_202_contract": {
+    "candidate": "2.0.2_TEST1",
+    "basis_sha256": "d3daae914e511d20f6f37ff6122f06fe241ff657b5120f9876b10c884e289a6b",
+    "delta_manifest": "CHANGE_MANIFEST_2_0_2.json",
+    "native_windows_acceptance": "PENDING",
+    "scope": "Compact command-order dropdown; no command or sorting changes"
+  },
+  "revision_203_contract": {
+    "candidate": "2.0.3 Beta",
+    "basis_sha256": "a56f5bd9d4d132c1fe4b3a95f9ba32ef32d93d4ca5e3733ea63584dcaece3171",
+    "delta_manifest": "CHANGE_MANIFEST_2_0_3.json",
+    "native_windows_acceptance": "PENDING",
+    "scope": "Readable results, conditional guidance, running state, scaling and log rendering"
+  },
+  "revision_204_contract": {
+    "candidate": "2.0.4 Beta",
+    "basis_sha256": "08157f2036d3e1420b138ea9decb4bbede1fc288cc6ae4e821c78dfc86450f3e",
+    "delta_manifest": "CHANGE_MANIFEST_2_0_4.json",
+    "command_count": 102,
+    "new_command": "windows_repair_install",
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_205_contract": {
+    "candidate": "2.0.5 Beta",
+    "basis_sha256": "0556821911395a808c5833aee24832e9b925536b1e65814cc5fcada0aee18ff1",
+    "delta_manifest": "CHANGE_MANIFEST_2_0_5.json",
+    "command_count": 102,
+    "feature": "WIM/ESD/ISO source selection on existing DISM RestoreHealth actions",
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_21_contract": {
+    "candidate": "2.1",
+    "confirmed_basis": "2.0.5 Beta",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "a0c9a6d58479c3a6a7e68088870e534199bf19a10ef617c4a86f3366bbca0fe6",
+    "delta_manifest": "CHANGE_MANIFEST_2_1.json",
+    "command_count": 103,
+    "new_command": "quick_safe_mode",
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_211_contract": {
+    "candidate": "2.1.1",
+    "confirmed_basis": "2.1",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "112397268a76557dfb6ea9695a610e4001d297e234e20b497830f04b72e3559b",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_1.json",
+    "command_count": 103,
+    "changes": [
+      "guarded_sequence_execution",
+      "incremental_console_decoding",
+      "asynchronous_process_start",
+      "history_connections_closed",
+      "history_time_index",
+      "batched_log_writes"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_212_contract": {
+    "candidate": "2.1.2",
+    "confirmed_basis": "2.1.1",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "7d17482d506f9bfb700352f48276de302511151984a4720dd8a8241f2d8f8398",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_2.json",
+    "command_count": 103,
+    "changes": [
+      "continuous_output_rendering",
+      "crlf_across_read_boundaries",
+      "flush_before_session_export"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_213_contract": {
+    "candidate": "2.1.3",
+    "confirmed_basis": "2.1.2",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "d522c07db7d65434d7c40698fc0a492322cd7a7a13840180e99079a79953f8db",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_3.json",
+    "command_count": 103,
+    "changes": [
+      "uac_cancellation_keeps_app_open",
+      "restart_waits_for_active_work",
+      "storage_switch_waits_for_active_work",
+      "runner_signal_identity"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_214_contract": {
+    "candidate": "2.1.4",
+    "confirmed_basis": "2.1.3",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "24fbaa780693f79bda08b693cc7b35f753bb69c1e8c6a4ee19746e93def84709",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_4.json",
+    "command_count": 103,
+    "changes": [
+      "export_snapshot_flush",
+      "save_current_output_after_file_dialog",
+      "command_evidence_excludes_app_notices"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_215_contract": {
+    "candidate": "2.1.5",
+    "confirmed_basis": "2.1.4",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "38f517cefb8eb7033e8445121614f902e35a838c2989f84f157d1c27ea3cfba5",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_5.json",
+    "command_count": 103,
+    "changes": [
+      "repair_progress_priority_over_exports",
+      "export_status_ownership",
+      "nonclaiming_unique_progress_tokens"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_216_contract": {
+    "candidate": "2.1.6",
+    "confirmed_basis": "2.1.5",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "b75d1bb6be37f48281d8ae5e559a32123e11bd0ede82bafe3a2685340f0d3ebd",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_6.json",
+    "command_count": 103,
+    "changes": [
+      "consistent_restart_recommendation",
+      "flow_scoped_finding_based_next_step",
+      "ip_renewal_result_priority"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_217_contract": {
+    "candidate": "2.1.7",
+    "confirmed_basis": "2.1.6",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "6661e49d845ba11dab1a68fe39666b056085c2ff3496ae0cb4841752c8b63d1e",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_7.json",
+    "command_count": 103,
+    "changes": [
+      "shared_terminal_launch_error_handling",
+      "terminal_handoff_rechecks_busy_shutdown",
+      "clear_stale_result_on_new_preparation_or_terminal_attempt"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_218_contract": {
+    "candidate": "2.1.8",
+    "confirmed_basis": "2.1.7",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "edf7e8026d01d9c64464fff47304020c7fdeb301aa97ee756e7bca8a058c0027",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_8.json",
+    "command_count": 103,
+    "changes": [
+      "settings_dialog_single_atomic_update_with_visible_failure",
+      "preserve_unreadable_or_unbacked_corrupt_settings",
+      "report_export_errors_visible_and_retryable"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_219_contract": {
+    "candidate": "2.1.9",
+    "confirmed_basis": "2.1.8",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "d047c908dd17d748c88aeb9cbc6f8810c96ced239679f56c59c9ea6578ae8cd0",
+    "delta_manifest": "CHANGE_MANIFEST_2_1_9.json",
+    "command_count": 103,
+    "changes": [
+      "strict_streamed_diagnosis_history_reads_prevent_destructive_rewrite",
+      "visible_save_delete_and_clear_failures_preserve_results",
+      "refresh_keeps_snapshot_on_read_error_exports_require_complete_history"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_220_contract": {
+    "candidate": "2.3.0",
+    "confirmed_basis": "2.1.9",
+    "basis_confirmed_on": "2026-10-15",
+    "basis_sha256": "9f10718d2e9430086709214e594bc443383884b3989a9f3a686a0167f440b1f6",
+    "delta_manifest": "CHANGE_MANIFEST_2_3_0.json",
+    "command_count": 103,
+    "changes": [
+      "chronological_recent_history_uses_existing_index",
+      "command_history_refresh_preserves_complete_snapshot_and_selection",
+      "command_history_exports_use_parent_translator",
+      "history_help_displays_actual_data_folder"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_22_naming_contract": {
+    "version": "2.3",
+    "scope": "version identifiers only; no functional changes",
+    "basis_source_manifest": "CHANGE_MANIFEST_2_3_0.json",
+    "basis_source_manifest_sha256": "10d59a74f704189284f860f8e59c883390c8e266a9d9c1c1241aed02f76eee7c",
+    "delta_manifest": "CHANGE_MANIFEST_2_3.json",
+    "command_count": 103
+  },
+  "revision_24_update_test_contract": {
+    "version": "2.4",
+    "basis": "2.3 rightsfix source",
+    "functional_changes": false,
+    "test_from_version": "2.3",
+    "server": "https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/latest/download/",
+    "native_windows_update_acceptance": "USER_REPORTED_PASSED_2026-10-16"
+  },
+  "revision_24_dialog_language_fix": {
+    "version": "2.4",
+    "scope": "installation confirmation uses existing host ask_yes_no",
+    "languages": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ],
+    "default": "No",
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_241_cmd_report_path_fix": {
+    "version": "2.4.2",
+    "basis_sha256": "b0e564867ab433c1f99b45cc3a4d84ae651db299731a469163cdeef160a1db71",
+    "scope": "Preserve cmd.exe command text using native Windows arguments, including terminal calls",
+    "native_windows_battery_report_acceptance": "PENDING"
+  },
+  "revision_242_comfort": {
+    "basis_sha256": "af3c18a4199610b1d7e13d17f0dfa2ce8868dd1c226601b6735b0fcefcd073c4",
+    "tests_separate_from_build": true,
+    "app_styles_preserved": true
+  },
+  "revision_242_installer_appearance": {
+    "background": "#20242b",
+    "panel_source": "installer/assets/Sioni_Wizard_Panel.svg",
+    "logo_source": "app/assets/app_logo_help_about.png",
+    "version_unchanged": "2.4.2"
+  },
+  "revision_243_update_presentation": {
+    "version": "2.4.3",
+    "basis_version": "2.4.2",
+    "basis_sha256": "0e00871e3ba7043270322b323afe211017bdd1068e5dddaca8e0d09477e64219",
+    "basis_user_confirmed": "2026-10-17",
+    "scope": [
+      "existing update icon in dialog heading",
+      "compact current-version dialog",
+      "existing full size for release notes and error help"
+    ],
+    "automatic_notifications_preserved": true,
+    "status_bar_feature": "implemented on subsequent user request: checked current green, available red, unknown/checking/cancelled/error neutral; clickable before OS",
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_243_persisted_status": {
+    "basis_sha256": "6cee2b627c1d38317c6ca7f81060fa3990112fb3ae86f123eb63d3ca95ea0b69",
+    "basis_user_confirmed": "2026-10-17",
+    "scope": [
+      "persist last successful availability with context and timestamp",
+      "retain result during checking, errors and cancellation",
+      "daily automatic check, opt-out respected"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_243_startup_check": {
+    "basis_sha256": "6521b1dde963a1107c72b98851934490f3337afc9da3ab6044c4eaf7eaf49a90",
+    "last_user_confirmed_sha256": "6cee2b627c1d38317c6ca7f81060fa3990112fb3ae86f123eb63d3ca95ea0b69",
+    "scope": [
+      "automatic only if checkbox checked",
+      "every app start plus 24-hour checks while running",
+      "manual status link independent of checkbox"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "updater_diagnostic_revision": "3.0-CLASSIC1",
+  "revision_243_startstatus_diag1": {
+    "basis_sha256": "773031d0c8dd14dfbfd3ee15b5e9795d6ea773d99b566d6f00ee567e217615f4",
+    "scope": [
+      "trace actual startup decision and state read/write",
+      "test production main with real timer/thread and complete process restarts"
+    ],
+    "windows_root_cause": "UNRESOLVED",
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_244": {
+    "basis_version": "2.4.3",
+    "basis_sha256": "13ead6cf523a3731f75f0fdf02d8092fcbaf010e911ecc25f125144dd2fc5214",
+    "basis_user_confirmed": "2026-10-17",
+    "scope": [
+      "startup and retry",
+      "settings recovery and backup",
+      "report library",
+      "favorites order",
+      "update support diagnostics"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "updater_diagnostic_scope": "Update decisions and recovery; 2.4.3 startup verified by user; 3.0 native acceptance pending",
+  "revision_244_ui_polish": {
+    "basis_sha256": "b6727337bacc416789ca770b272f4d583a562b69697a99ee93ef146ca3f32465",
+    "version": "2.4.4",
+    "scope": [
+      "report search toolbar alignment and existing theme style",
+      "table corner palette",
+      "about footer copy left close right"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_244_installer_badge": {
+    "basis_sha256": "95f017bfc87d3d1d6138c5d1468ba5254cba59c9412582651a7c31721ffa1e8b",
+    "basis_user_confirmed": "2026-10-17",
+    "scope": [
+      "regenerate the actual Inno WizardImageFile PNG with version 2.4.4",
+      "pair PNG and SVG hashes with application version for offline regression"
+    ],
+    "pixel_change_bounds": [
+      167,
+      1019,
+      191,
+      1049
+    ],
+    "native_windows_installer_acceptance": "PENDING"
+  },
+  "revision_244_dropdowns": {
+    "basis_sha256": "1f746943f95ae9179a013aee8f587abd9d4792cac3d298060b29654fe40ddaf2",
+    "version": "2.4.4",
+    "scope": [
+      "app-wide 34px dropdowns and themed arrows",
+      "all six search fields use SearchBox, search icon and clear button",
+      "help, history and output row alignment",
+      "preserve compact selectors; event filter row 30px"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_245": {
+    "basis_sha256": "7500bf47db59bfe2206475d4e5ff4f12640d48df850651d6d411a8998dce76ae",
+    "scope": [
+      "about build and copy button aligned with title",
+      "2.4.5 version metadata and installer badge"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_245_update_help": {
+    "basis_sha256": "0a7473a9c6eeda0d7e9ca68ab360fdd8144558f5527fb357b6788ad7b78934b4",
+    "scope": [
+      "read-only bounded Windows Update evidence",
+      "code and KB classification without cause claims",
+      "six symptom groups, official links, six languages",
+      "copy/save/open reports, select existing SFC/DISM without execution"
+    ],
+    "native_windows_acceptance": "PENDING"
+  },
+  "revision_245_install_start": {
+    "basis_sha256": "f21a418fad3d11c1a9743adefd17ef74959d4a82badc47139b326a77a01235ef",
+    "updater_revision": "2.4.5-INSTALL2",
+    "scope": [
+      "post-download explicit confirmation",
+      "installed setup allowed from elevated host via runas",
+      "portable non-elevation preserved",
+      "visible launch errors, retry, download folder"
+    ],
+    "native_windows_acceptance": "PENDING",
+    "user_case_root_cause": "UNCONFIRMED; original admin guard reproduced"
+  },
+  "revision_246": {
+    "basis_sha256": "b7f8ae5a11eef12740975e611476f83b390339e4122b4951ea88edfa5bd0aeae",
+    "languages": [
+      "de",
+      "en",
+      "fr",
+      "es",
+      "it",
+      "pt"
+    ],
+    "winsat": "ASCII-only PowerShell; translate errors in Python",
+    "path_literals": "ASCII and smart apostrophes doubled",
+    "hardware_retry": "missing probes only",
+    "diagnostic_tail": "bounded file read",
+    "native_windows_acceptance": "pending"
+  },
+  "revision_246_install_close": {
+    "basis_sha256": "744bc7d19755876ad125c8bfb2e0a812e449475622ac8c2ae8b1963aaacddb4c",
+    "revision": "2.4.6-INSTALLCLOSE1",
+    "handoff_order": [
+      "verification result recorded",
+      "worker finished and reference released",
+      "installer/helper accepted",
+      "normal host close"
+    ],
+    "native_event_reentrancy_regression": true,
+    "native_windows_acceptance": "pending"
+  },
+  "revision_247_classic": {
+    "basis_sha256": "a2b075b1d47f7b8a9ef1adc1608da6cf331b507c9ad7b7682b23be81066e34b7",
+    "layout": "2.4.6 unchanged",
+    "restart": "canonical source entrypoint and child GUI-ready acknowledgment before reporting success",
+    "winget": "resolve executable before prompts; lightweight listing preflight only",
+    "status": "4 read-only probes concurrently, actual progress, partial results and cooperative cancellation",
+    "native_windows_acceptance": "pending"
+  },
+  "revision_248_beta1": {
+    "basis_sha256": "9175bcb10560639af999e74c88ce85462ff498c8e2502af0d755ae5d06531688",
+    "channel": "test",
+    "update_version": "2.4.8b1",
+    "native_windows_acceptance": "pending"
+  },
+  "revision_30_beta": {
+    "basis_sha256": "9b74ae930613e0e5495a5e330a166b06d869efca57a06fc8eaf6de8319fa1b3e",
+    "variant": "B",
+    "update_version": "3.0b1",
+    "native_windows_acceptance": "pending",
+    "scope": "Tile homepage and command subpages, permanent Start, no sidebar; existing execution retained"
+  },
+  "revision_302_grid": {
+    "basis_sha256": "708fe6ea2469217ef65a3d9c3437291b6b9f32cd7a3bc09d15fbaffb2996df03",
+    "variant": "B",
+    "update_version": "3.0b2",
+    "native_windows_acceptance": "pending",
+    "scope": "Responsive compact grid, natural content heights, single outer page scroll, rounded homepage photos, 34px navigation"
+  },
+  "revision_303_live_log": {
+    "basis_sha256": "23730d415db906bccd61a391d0b813731baf059073fbd51822579f2584a87703",
+    "variant": "B",
+    "update_version": "3.0b3",
+    "native_windows_acceptance": "pending",
+    "scope": "Visible original administrator action; bounded reusable nonmodal live log; compact main-page status and cancellation"
+  },
+  "revision_sfc_verifyonly": {
+    "basis_sha256": "47d35b782309d03833936c802e88d4c11478d17be19e81e121a4c030d7024996",
+    "release": "3.0 Beta 4",
+    "channel": "test",
+    "scope": "SFC verify-only corruption result and explicit SFC repair recommendation; no automatic execution",
+    "native_windows_acceptance": "pending"
+  },
+  "revision_targeted_review": {
+    "basis_sha256": "b62b970683c2d8fb32ffe0de5925f18c0e2b1ee7340091680e5afc6eb530caf8",
+    "date": "2026-11-04",
+    "release": "3.0 Beta 7",
+    "scope": "output classification and explicit follow-up advice; no automatic repair execution",
+    "native_windows_acceptance": "pending"
+  }
+}

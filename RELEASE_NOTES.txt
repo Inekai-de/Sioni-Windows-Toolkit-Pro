@@ -1,0 +1,7 @@
+Sioni Windows Toolkit Pro 3
+
+• Zwischen Kacheln und klassischer Befehlsliste über Ansicht wechseln.
+• Automatische und manuelle App-Updates ausschließlich über GitHub mit signierten Metadaten.
+• Das Setup wartet beim Update auf die laufenden Instanzen im gewählten Installationsordner.
+• SFC-Prüfergebnisse berücksichtigen erkannte Integritätsverletzungen auch bei Exitcode 0.
+• Der Wechsel von älteren Versionen erfordert einmalig die manuelle Installation.
