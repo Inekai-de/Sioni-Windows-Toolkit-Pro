@@ -87,7 +87,7 @@ class _SafetyCheck(QThread):
                 from .preflight import _pending_reboot
                 pending, detail = _pending_reboot()
                 reason = safety.block_reason(self.cid, pending is True or
-                    (pending is None and not detail.startswith('Nur PendingFileRenameOperations')), fast=True)
+                    (pending is None and not detail.startswith('Nur PendingFileRenameOperations')), fast=True, continuing=self.phase == "between")
                 self.result = not reason, reason
         except Exception as exc:
             self.result = False, type(exc).__name__
@@ -141,6 +141,7 @@ class RunnerHandle(QObject):
         self._completed = False
         self._finish_pending_code = None
         self._audited = False
+        self._checked_index = -1
         if self.spec.id == safety.DISABLED:
             self._finish_with_recovery(-1)
             return
@@ -159,10 +160,13 @@ class RunnerHandle(QObject):
     def _probe_finished(self):
         self._helper_pending = False
         ok, detail = self._probe.result
-        if self._probe.phase == 'before':
+        if self._probe.phase in ('before', 'between'):
             if not ok or self._cancel_requested:
                 self.output.emit("[STOP] " + detail + "\n")
                 self._finish_with_recovery(-1)
+            elif self._probe.phase == 'between':
+                self._checked_index = self._index
+                self._start_next()
             else:
                 self._begin_run()
             return
@@ -323,10 +327,6 @@ class RunnerHandle(QObject):
             parsed = net_service_command(command)
             if parsed is not None:
                 return system_tool("net"), list(parsed)
-            if command.casefold() == "dism /online /cleanup-image /restorehealth":
-                return system_tool("dism"), ["/Online", "/Cleanup-Image", "/RestoreHealth"]
-            if command.casefold() == "sfc /scannow":
-                return system_tool("sfc"), ["/scannow"]
             return system_tool("cmd"), ["/d", "/s", "/c", command]
         if self.spec.shell == "powershell":
             return (system_tool("powershell") if is_windows() else "powershell.exe"), ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command]
@@ -356,6 +356,10 @@ class RunnerHandle(QObject):
             self._helper_pending = True
             guard.restore(aborted=False, callback=self._before_health_recovered)
             return
+        if (self._index > 0 and self._audited and self._checked_index != self._index
+                and command.lower().startswith(("dism ", "sfc "))):
+            self._safety_probe("between")
+            return
         self._step_output_parts = []
         self._decoder = ConsoleOutputDecoder(self._encoding)
         self._output_ended_with_cr = False
@@ -364,7 +368,8 @@ class RunnerHandle(QObject):
         self._confirmation_sent = False
         if getattr(self, "_audited", False):
             try:
-                safety.record(self.spec.id, "step", index=self._index, command_line=command)
+                safety.record(self.spec.id, "step", index=self._index,
+                              command_line=command if not source_for(self.spec) else command.split("/Source:")[0])
             except OSError as exc:
                 self.output.emit("[STOP] " + str(exc) + "\n")
                 self._finish_with_recovery(-1)

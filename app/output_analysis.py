@@ -399,7 +399,7 @@ def _analyze_command_output(
                 "SFC: nicht alles reparierbar",
                 "warning",
                 "SFC hat beschädigte Dateien gefunden, konnte aber nicht alles reparieren.",
-                "DISM Komponentenstore reparieren ausführen, Windows neu starten und danach SFC erneut starten. CBS.log kann weitere Details enthalten.",
+                "DISM /Online /Cleanup-Image /ScanHealth · CBS.log",
                 ("SFC unable", "CBS.log"),
             )
         if _has(text, "windows-ressourcenschutz hat keine integritätsverletzungen gefunden", "did not find any integrity violations", "keine integritätsverletzungen gefunden") or _localized_sfc_result(text, "clean"):

@@ -14436,10 +14436,16 @@ class MainWindow(QMainWindow):
                     open_source_terminal(spec, cmd, translator=self._translator)
                 else:
                     open_terminal(cmd, spec.shell, translator=self._translator)
+            if safety.needs_check(spec.id):
+                safety.record(spec.id, "unconfirmed", verification="manual")
             if hasattr(self, "comfort"):
                 self.comfort.remember(spec, history_report_settings()[0])
                 self.comfort.watch_terminal_report(spec, terminal_started_at)
         except (OSError, RuntimeError, ValueError) as exc:
+            try:
+                safety.record(spec.id, "failed", error=type(exc).__name__)
+            except OSError:
+                pass
             self.logger.log_exception("TERMINAL_START_FAILED", exc, command_id=spec.id)
             self.logger.log_command_end(spec.title, -1, str(exc))
             self.append_output(self._tr("runner.error_prefix", "[FEHLER]") + " " + str(exc))
@@ -14448,7 +14454,8 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, self._tr("tool.start_failed", "Werkzeug konnte nicht gestartet werden"), str(exc))
             return
         if spec.id not in safety.DIAGNOSTICS:
-            self.append_output(self._tr("safety31.external", "Ergebnis extern prüfen."))
+            self.append_output(self._tr("safety31.external", "Ergebnis extern prüfen.") +
+                (" · 24 h" if safety.needs_check(spec.id) else ""))
         self.set_command_status(self._tr("terminal.started_command", "Terminal gestartet: {title}", title=self._command_title(spec)), "running")
         self.set_status_message(self._tr("terminal.started", "Terminal gestartet"))
 
@@ -14895,6 +14902,12 @@ class MainWindow(QMainWindow):
             self._preview_preflight = False
             self.set_command_status(self._tr("prepare.finished", "Vorbereitung geprüft"), "idle")
             exec_transient_dialog(PreflightDialog(report, self, theme=self.theme, allow_continue=False))
+            return
+        try:
+            safety.record(spec.id, "preflight", errors=[item.name for item in report.items if item.severity == "error"])
+        except OSError as exc:
+            self.set_command_status("STOP", "error")
+            self.append_output(str(exc))
             return
         if not self._handle_preflight_report_before_run(report):
             if self._owns_command_progress(progress_generation):

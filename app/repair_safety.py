@@ -115,7 +115,7 @@ def store_clean():
     return code == 0 and 'no component store corruption detected' in output.lower()
 
 
-def block_reason(cid, pending=False, *, fast=False):
+def block_reason(cid, pending=False, *, fast=False, continuing=False):
     if cid == DISABLED:
         return 'ResetBase'
     if not needs_check(cid):
@@ -123,7 +123,7 @@ def block_reason(cid, pending=False, *, fast=False):
     if pending:
         return 'Neustart erforderlich / Restart required'
     try:
-        if retry_blocked(cid):
+        if not continuing and retry_blocked(cid):
             return 'Fehlversuch oder ungeklärtes Ergebnis innerhalb von 24 h / Retry locked for 24 h'
         code, state = powershell(UPDATE_STATE)
         if not code and state == 'idle' and not fast and cid == 'component_cleanup':
@@ -174,6 +174,8 @@ $n=$s.CreateUpdateSearcher().GetTotalHistoryCount()
 if ($n -ge 0 -and !(Get-Service wuauserv,bits,cryptsvc | Where-Object StartType -eq Disabled)) { 'OK' }""")
         if code or text != 'OK':
             return False, 'Windows Update API'
+    if cid == 'eventlogs_clear_after_backup':
+        return None, 'EVTX + Windows exit codes'
     if cid == 'winhttp_proxy_reset':
         code, text = powershell(r'''if (!(Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections' -Name WinHttpSettings -ErrorAction SilentlyContinue)) { 'OK' } else { $b=Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\Connections' -Name WinHttpSettings; if ($b.Length -ge 12 -and [BitConverter]::ToUInt32($b,8) -eq 1) { 'OK' } }''')
         return (not code and text == 'OK'), 'WinHTTP'

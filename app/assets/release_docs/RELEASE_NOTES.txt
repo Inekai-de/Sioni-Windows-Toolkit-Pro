@@ -1,7 +1,11 @@
-Sioni Windows Toolkit Pro 3
+Sioni Windows Toolkit Pro 3.1
 
-• Zwischen Kacheln und klassischer Befehlsliste über Ansicht wechseln.
-• Automatische und manuelle App-Updates ausschließlich über GitHub mit signierten Metadaten.
-• Das Setup wartet beim Update auf die laufenden Instanzen im gewählten Installationsordner.
-• SFC-Prüfergebnisse berücksichtigen erkannte Integritätsverletzungen auch bei Exitcode 0.
-• Der Wechsel von älteren Versionen erfordert einmalig die manuelle Installation.
+• Diagnose als Standard. Jeder Eingriff braucht eine eigene Freigabe.
+• Reparatur-Assistent mit befundabhängigen Vorschlägen. Kein pauschaler Update-Reset.
+• Lokale DISM-Quellen werden nach Buildfamilie, Edition, Architektur, Sprachen und Patchstand geprüft.
+• Update- und Neustartsperren, Prüfung vor Bereinigung, kein ResetBase im Bedienablauf.
+• Stopp bei Fehlern, Nachkontrollen und Protokoll mit Wiederholungsschutz.
+• Vor kritischen Eingriffen zuerst ein vollständiges Systemabbild erstellen.
+• Beide Ansichten bleiben erhalten. Updates erfolgen über GitHub.
+
+Diagnostics by default. Each intervention requires separate approval. Local DISM sources are checked against the installed system. Repairs stop on critical errors. Review the logs and verify external tools manually. Create a full system image before high-risk changes.

@@ -10,7 +10,7 @@
     },
     "_start_terminal_command": {
       "before": "939e9a86bde272812d672670857fd5302e4a824144aad2c4af285830f5c0e488",
-      "after": "fa3dc74b59ff194b60f6fa5f98e85afa3d11a7c50aa61a9f2276a573fc6a3785"
+      "after": "c94348aee2cb22155f863ba1dd8990f5b18a205583192946de4589bc8db97c91"
     },
     "copy_command": {
       "before": "c8c045f09a119c0b52bd10f0a107dd061983f6e347a8d227e8bb7bf3402882eb",
@@ -26,7 +26,7 @@
     },
     "_command_preparation_finished": {
       "before": "753fcbee4b4a1e402575e99e6d5e2ebb2ce628a75dfd92f3a4aa804a5b4d1e77",
-      "after": "8c5549e2ccdb9a753fe3a3f65ef9807071d6638bcb67c804935265a70b0f40e9"
+      "after": "c24fdb0ef7c2286accfc7d1495c43faecfcce0dc1cc893f44c2a48ea2e89e987"
     },
     "handle_run": {
       "before": "910d3a7021199986e1a0f6cdb80e2bed4e3763c017eb43e1b6a236ff984d7ddf",
@@ -45,6 +45,10 @@
     "app/app_info.py": {
       "before": "7b5a31c6357d0d0b51f1ad6a8ead48ec9e31f4a2d1ee57abd790e20f1af0a5ac",
       "after": "1e3b54b0d13c9cce8ae1fb4dedd45c9584320fcb08bd0c49931a7b6b5c69b994"
+    },
+    "app/assets/release_docs/RELEASE_NOTES.txt": {
+      "before": "28090ce3d8b26c3a17183325a381b81cd840cb79bb7e128309d9b119be96e635",
+      "after": "775ebe66e33a985b7bf1ea21db8143dc19fb6e6fa6ad598d6274dfc12f2ab0ed"
     },
     "app/assets/runtime_audit_manifest.json": {
       "before": "8a47273686267a456b042dcdda2a895358f93c6393e39d39afea2c854e6dafd0",
@@ -84,7 +88,7 @@
     },
     "app/output_analysis.py": {
       "before": "6d8fb2c2da464a92932099830203cad276763395bfc302409b8a149a03d132b2",
-      "after": "58a7b239a4e3ca723a779c6002daa3bbe938969f3ba3d41ae9556a0f401bcd22"
+      "after": "397e782179b592c4c48bfcc15fa18075d0b5700cd2fbe9d21eca0183ae2c62e5"
     },
     "app/preflight.py": {
       "before": "d27023349cfe541ae8c7be51f265895bd9a572ae389995ac12f3910d6d5f182d",
@@ -92,7 +96,7 @@
     },
     "app/process_runner.py": {
       "before": "70f31f6eebc2c170c330fba9246e60270ba703a47b57e96f9310611a1a9c4741",
-      "after": "9dacfa1867095bc2281cdc1e349a0a25d72577d87d63aec8e0462a960a41e445"
+      "after": "79214b141ab972d58614ac4400e25b69cc96c153b8c1456dc97341d059a44d5f"
     },
     "app/repair_source.py": {
       "before": "392d361ec97d4a71c6bb441273ef9744640347e910489845e24b34262a920a48",

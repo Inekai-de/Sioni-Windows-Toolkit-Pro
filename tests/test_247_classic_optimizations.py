@@ -53,11 +53,11 @@ def test_main_structure_and_all_other_flows_are_identical_to_246(window):
             assert delta['before']==record['after']
             current=json.loads((root/'tests/CHANGE_MANIFEST_REVIEW2.json').read_text())['changed'].get(name)
             if current is not None:
-                assert current['before']==reviewed(name,delta['after'])
+                assert current['before']==delta['after']
                 delta=current
             current=json.loads((root/'tests/CHANGE_MANIFEST_2_5_REVIEW.json').read_text())['changed'].get(name)
             if current is not None:
-                assert current['before']==reviewed(name,delta['after'])
+                assert current['before']==delta['after']
                 delta=current
             assert sha((root/name).read_bytes())==reviewed(name,delta['after'])
             continue

@@ -121,3 +121,45 @@ try { """+body+""" } catch { if ($_ -like '*EVTX backup failed*') { exit 0 }; th
 exit 1"""
     subprocess.run([system_tool('powershell'),'-NoProfile','-NonInteractive','-Command',mock],
                    cwd=tmp_path,check=True,timeout=45)
+
+
+@pytest.mark.parametrize('scenario,steps,ok',[
+    ('busy',0,False), ('failed',1,False), ('ambiguous',1,False),
+    ('mid_update',1,False), ('post_failure',2,False), ('healthy',2,True)])
+def test_managed_sequence(scenario,steps,ok,tmp_path,monkeypatch):
+    """Real Qt signals, workers and child lifecycle. Only python print/exit children."""
+    import sys
+    from PySide6.QtCore import QEventLoop,QTimer
+    from PySide6.QtWidgets import QApplication
+    from app import process_runner,preflight
+    monkeypatch.setenv('QT_QPA_PLATFORM','offscreen')
+    app=QApplication.instance() or QApplication([])
+    monkeypatch.setattr(s,'journal',lambda:tmp_path/'events')
+    monkeypatch.setattr(process_runner,'is_windows',lambda:True)
+    monkeypatch.setattr(preflight,'_pending_reboot',lambda:(False,''))
+    monkeypatch.setattr(s,'verify',lambda cid:(scenario!='post_failure','probe'))
+    events=[]
+    monkeypatch.setattr(s,'powershell',lambda script:(0,'busy' if scenario=='busy' or (scenario=='mid_update' and events) else 'idle'))
+    runner=RunnerHandle(find_command('standard_repair_sequence'))
+    def command(cmd):
+        events.append(cmd)
+        line='unknown' if scenario=='ambiguous' else 'The restore operation completed successfully.'
+        return sys.executable,['-c',f'print({line!r});raise SystemExit({5 if scenario=="failed" else 0})']
+    monkeypatch.setattr(runner,'_build_program_args',command)
+    loop=QEventLoop()
+    results=[]
+    runner.finished.connect(results.append)
+    runner.finished.connect(loop.quit)
+    timer=QTimer()
+    timer.setSingleShot(True)
+    timer.timeout.connect(loop.quit)
+    timer.start(20000)
+    runner.start()
+    if not results:
+        loop.exec()
+    timer.stop()
+    assert len(results)==1 and (results[0]==0)==ok
+    assert len(events)==steps
+    if steps:
+        assert s.retry_blocked('sfc_scannow') is (not ok)
+    app.processEvents()
