@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from .app_info import DATA_DIR
+from .update_paths import CACHE
 from .powershell_literals import single_quoted
 
 ShellType = Literal["cmd", "powershell", "external"]
@@ -172,7 +173,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         title="CHKDSK Online-Scan",
         short="Prüft das Dateisystem von Laufwerk C: online ohne Neustart.",
         description=(
-            "CHKDSK /scan prüft das Dateisystem im laufenden Windows. Der Befehl repariert nicht alles sofort, "
+            "CHKDSK ohne Reparaturparameter prüft das Dateisystem im laufenden Windows. Der Befehl repariert nicht alles sofort, "
             "liefert aber eine gute erste Einschätzung, ob Dateisystemfehler vorliegen."
         ),
         commands=("chkdsk C:",),
@@ -251,8 +252,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "net stop bits",
             "net stop cryptsvc",
             "net stop msiserver",
-            "ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old",
-            "ren C:\\Windows\\System32\\catroot2 catroot2.old",
+            *CACHE,
             "net start msiserver",
             "net start cryptsvc",
             "net start bits",
@@ -277,8 +277,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
             "net stop bits",
             "net stop cryptsvc",
             "net stop msiserver",
-            "ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old",
-            "ren C:\\Windows\\System32\\catroot2 catroot2.old",
+            *CACHE,
             "net start msiserver",
             "net start cryptsvc",
             "net start bits",

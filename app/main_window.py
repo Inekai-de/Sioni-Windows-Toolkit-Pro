@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import html
 import json
 import gc
@@ -588,7 +589,7 @@ def _apply_rich_text_theme(editor, theme: str) -> None:
     try:
         editor.document().setDefaultStyleSheet(_rich_text_force_css(theme))
     except Exception:
-        pass
+        _note_fallback()
 
 
 def _widget_is_dark(widget) -> bool:
@@ -755,6 +756,7 @@ def polish_dialog_button(button: QPushButton, icon: QIcon | None = None, object_
 # Früher fehlte ASSISTANT_FLOWS zeitweise, wodurch Menü und Dashboard-Button beim Öffnen
 # des Assistenten mit NameError auf ASSISTANT_FLOWS abbrechen konnten.
 from . import repair_safety as safety
+from .command_view import TOOLS, TableWidth, available_count, searchable
 
 ASSISTANT_FLOWS = [
     {
@@ -1931,13 +1933,13 @@ class SettingsDialog(QDialog):
             try:
                 return self.main._tr(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
         translator = getattr(self, "_translator", None)
         if translator is not None:
             try:
                 return translator.text(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
         try:
             return str(default).format(**values)
         except Exception:
@@ -2222,7 +2224,7 @@ class WrappingTextCellDelegate(QStyledItemDelegate):
             if width <= 0 and table is not None and hasattr(table, "columnWidth"):
                 width = int(table.columnWidth(index.column()))
         except Exception:
-            pass
+            _note_fallback()
         width = max(220, int(width))
         return QSize(width, self.text_height(text, width, opt.font))
 
@@ -2328,20 +2330,20 @@ class LocalizedDialogMixin:
             try:
                 return main._tr(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
 
         translator = getattr(self, "_translator", None)
         if translator is not None and hasattr(translator, "text"):
             try:
                 return translator.text(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
 
         try:
             translator = Translator(load_language_setting(SETTINGS_FILE))
             return translator.text(key, default, **values)
         except Exception:
-            pass
+            _note_fallback()
 
         try:
             return str(default).format(**values)
@@ -3385,7 +3387,7 @@ class PluginManagerDialog(QDialog):
                 if self.main._current_category() == PLUGIN_CATEGORY_ID:
                     self.main._populate_plugin_commands()
             except Exception:
-                pass
+                _note_fallback()
 
     def disable_selected_execution_approval(self) -> None:
         plugin = self._selected_plugin()
@@ -3826,7 +3828,7 @@ class AppSelfTestDialog(QDialog):
             if self._worker is not None:
                 self._worker.requestInterruption()
         except Exception:
-            pass
+            _note_fallback()
         super().closeEvent(event)
 
 
@@ -4535,7 +4537,7 @@ class SystemStatusDialog(LocalizedDialogMixin, QDialog):
 
     def _open_system_protection(self) -> None:
         if self.main is not None:
-            self.main.launch_external("systempropertiesprotection.exe")
+            self.main.handle_run("system_protection")
 
     def _make_card(self, item) -> QFrame:
         card = QFrame()
@@ -4750,7 +4752,7 @@ class SystemStatusDialog(LocalizedDialogMixin, QDialog):
         try:
             self.table.setSpan(row, 0, 1, 4)
         except Exception:
-            pass
+            _note_fallback()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -4842,7 +4844,7 @@ table.dashboard {{ width:100%; border-collapse:collapse; table-layout:fixed; bac
             self.table.setMinimumHeight(height)
             self.table.setMaximumHeight(height)
         except Exception:
-            pass
+            _note_fallback()
 
     def _dashboard_group_id_for_item(self, name: str) -> str:
         groups = {
@@ -5046,7 +5048,7 @@ class WindowsUpdateCenterDialog(LocalizedDialogMixin, QDialog):
 
         btn_services = QPushButton(self._tr("update_center.open_services", "Dienste öffnen"))
         self._setup_action_button(btn_services, "ico_update_services.svg")
-        btn_services.clicked.connect(lambda: self.main.launch_external("services.msc") if self.main is not None else None)
+        btn_services.clicked.connect(lambda: self.main.handle_run("services_console") if self.main is not None else None)
         actions.addWidget(btn_services, 2, 1)
 
         btn_troubleshoot = QPushButton(self._tr("update_center.troubleshooting", "Toolkit Pro"))
@@ -5112,7 +5114,7 @@ class WindowsUpdateCenterDialog(LocalizedDialogMixin, QDialog):
         try:
             self.table.clearSpans()
         except Exception:
-            pass
+            _note_fallback()
         self.table.setRowCount(1)
         values = ["Windows Update", self._tr("status.running", "Läuft"), self._tr("status.info", "Hinweis"), self._tr("update_center.background_check", "Prüfungen laufen im Hintergrund. Die Hauptapp bleibt währenddessen bedienbar.")]
         for col, value in enumerate(values):
@@ -5176,7 +5178,7 @@ class WindowsUpdateCenterDialog(LocalizedDialogMixin, QDialog):
         try:
             self.table.setSpan(row, 0, 1, 4)
         except Exception:
-            pass
+            _note_fallback()
 
     def _render_update_table_grouped(self, items) -> None:
         self.table._sioni_prepare_sort = lambda: _prepare_grouped_table_sort(self.table)
@@ -5194,7 +5196,7 @@ class WindowsUpdateCenterDialog(LocalizedDialogMixin, QDialog):
         try:
             self.table.clearSpans()
         except Exception:
-            pass
+            _note_fallback()
         self.table.setRowCount(len(rows))
         for row, (kind, payload) in enumerate(rows):
             if kind == "category":
@@ -5236,7 +5238,7 @@ class WindowsUpdateCenterDialog(LocalizedDialogMixin, QDialog):
         try:
             self.table.clearSpans()
         except Exception:
-            pass
+            _note_fallback()
         self.table.setRowCount(1)
         values = ["Windows Update", self._tr("status.error", "Fehler"), self._tr("status.error", "Fehler"), message]
         for col, value in enumerate(values):
@@ -5895,7 +5897,7 @@ class PerformanceCheckWorker(QThread):
             try:
                 return translator.text(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
         try:
             return default.format(**values) if values else default
         except Exception:
@@ -7185,7 +7187,7 @@ class EventLogAnalysisDialog(LocalizedDialogMixin, QDialog):
                 try:
                     next_steps.append(self._recommendation_texts(rec)[3])
                 except Exception:
-                    pass
+                    _note_fallback()
         if not next_steps and role=="bad":
             next_steps.append(self._tr("event_analysis.next.critical","Zeitpunkt der kritischen Ereignisse mit Abstürzen, Neustarts oder Bluescreens vergleichen."))
         if not recommendations and int(summary.get("hardware_driver") or 0):
@@ -7265,7 +7267,7 @@ class EventLogAnalysisDialog(LocalizedDialogMixin, QDialog):
             if txt_path:
                 atomic_write_text(Path(str(txt_path)), localized_report)
         except Exception:
-            pass
+            _note_fallback()
         try: self.overview.setHtml(self._build_overview_html(result))
         except Exception: self.overview.setPlainText(localized_report)
         try:
@@ -7276,12 +7278,12 @@ class EventLogAnalysisDialog(LocalizedDialogMixin, QDialog):
             atomic_write_text(html_path, self._build_localized_html_report(result))
             result["html_path"]=str(html_path)
         except Exception:
-            pass
+            _note_fallback()
         offer_reports(self, *(result.get(key) for key in ("html_path", "txt_path", "json_path")))
         self.raw_report.setPlainText(localized_report); self.btn_copy.setEnabled(True); self.btn_export.setEnabled(True); self._apply_table_filters(); self.progress.setValue(100); self.progress.setFormat(self._tr("event_analysis.completed","Abgeschlossen")); self.progress_text.setText(self._tr("event_analysis.completed","Abgeschlossen")); self._set_summary_text(severity,role); self.tabs.setCurrentWidget(self.overview)
         if self.main is not None:
             try: self.main.append_output("\n"+self._tr("event_analysis.output_title","WINDOWS-FEHLERANALYSE")+"\n"+"-"*80); self.main.append_output(str(result.get("text_report",""))); self.main.set_status_message(self._tr("event_analysis.completed","Abgeschlossen"))
-            except Exception: pass
+            except Exception: _note_fallback()
     def _on_error(self,message:str)->None:
         if self._close_when_worker_stops:
             return
@@ -8203,7 +8205,7 @@ class DeviceDriverCheckDialog(LocalizedDialogMixin, QDialog):
             if txt_path:
                 atomic_write_text(Path(str(txt_path)), localized_report)
         except Exception:
-            pass
+            _note_fallback()
         try:
             self.overview.setHtml(self._build_overview_html(result))
         except Exception:
@@ -8226,7 +8228,7 @@ class DeviceDriverCheckDialog(LocalizedDialogMixin, QDialog):
                 self.main.append_output(str(result.get("text_report", "")))
                 self.main.set_status_message(self._tr("device_driver.completed", "Abgeschlossen"))
             except Exception:
-                pass
+                _note_fallback()
 
     def _on_error(self, message: str) -> None:
         if self._close_when_worker_stops:
@@ -8354,7 +8356,7 @@ class HardwareStabilityWorker(QThread):
             try:
                 return translator.text(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
         try:
             return default.format(**values) if values else default
         except Exception:
@@ -8367,7 +8369,7 @@ class HardwareStabilityWorker(QThread):
                 if proc.poll() is None:
                     proc.terminate()
             except Exception:
-                pass
+                _note_fallback()
 
     def _run_command(self, command: list[str], timeout_seconds: int = 45) -> tuple[int, str, str]:
         proc = subprocess.Popen(
@@ -8426,7 +8428,7 @@ class HardwareStabilityWorker(QThread):
             if free_mb > 0:
                 target = min(target, max(128, int(free_mb * 0.25)))
         except Exception:
-            pass
+            _note_fallback()
         return max(128, min(target, 2048))
 
     def _start_cpu_worker_process(self, seconds: int) -> subprocess.Popen:
@@ -8471,7 +8473,7 @@ class HardwareStabilityWorker(QThread):
                             try:
                                 proc.terminate()
                             except Exception:
-                                pass
+                                _note_fallback()
                         if self.continuous:
                             return {
                                 "seconds": round(elapsed, 1),
@@ -8507,7 +8509,7 @@ class HardwareStabilityWorker(QThread):
                         if proc.poll() is None:
                             proc.terminate()
                     except Exception:
-                        pass
+                        _note_fallback()
                 self._active_cpu_processes = []
 
         # Fallback for non-Windows or if worker process launch failed.
@@ -9109,7 +9111,7 @@ class TelemetryChartWidget(QFrame):
             try:
                 return parent._tr(key, default, **values)
             except Exception:
-                pass
+                _note_fallback()
         try:
             return Translator(load_language_setting(SETTINGS_FILE)).text(key, default, **values)
         except Exception:
@@ -9554,7 +9556,7 @@ class HardwareStabilityDialog(LocalizedDialogMixin, QDialog):
             if hasattr(self, "telemetry_panel"):
                 self.telemetry_panel.stop()
         except Exception:
-            pass
+            _note_fallback()
         super().closeEvent(event)
 
     def _make_card(self, title: str, value: str, detail: str, icon_name: str) -> dict[str, QLabel | QFrame]:
@@ -12298,7 +12300,7 @@ class LiveSystemMonitorDialog(LocalizedDialogMixin, QDialog):
                 self.btn_stop.setEnabled(False)
                 return False
         except Exception:
-            pass
+            _note_fallback()
         self.worker = None
         return True
 
@@ -12599,38 +12601,38 @@ class MainWindow(QMainWindow):
 
     def _build_menu(self) -> None:
         menu_file = self.menuBar().addMenu(self._tr("menu.file", "Datei"))
-        act_export_diag = QAction(self._tr("action.diagnostic_package_export", "Diagnosepaket exportieren"), self)
+        act_export_diag = QAction(self._tr("action.diagnostic_package_export", "Diagnosepaket exportieren"), menu_file)
         act_export_diag.setIcon(self._menu_icon("cat_diag.svg"))
         act_export_diag.triggered.connect(self.export_diagnostic_package)
         menu_file.addAction(act_export_diag)
-        act_export_report = QAction(self._tr("action.repair_report_export", "Reparaturbericht exportieren"), self)
+        act_export_report = QAction(self._tr("action.repair_report_export", "Reparaturbericht exportieren"), menu_file)
         act_export_report.setIcon(self._menu_icon("ico_report.svg"))
         act_export_report.triggered.connect(self.export_repair_report)
         menu_file.addAction(act_export_report)
-        act_open_reports = QAction(self._tr("action.open_reports_folder", "Berichte-Ordner öffnen"), self)
+        act_open_reports = QAction(self._tr("action.open_reports_folder", "Berichte-Ordner öffnen"), menu_file)
         act_open_reports.setIcon(self._menu_icon("ico_folder.svg"))
         act_open_reports.triggered.connect(self.open_report_dir)
         menu_file.addAction(act_open_reports)
-        act_report_library = QAction(self._tr("reports244.title", "Berichtsübersicht"), self)
+        act_report_library = QAction(self._tr("reports244.title", "Berichtsübersicht"), menu_file)
         act_report_library.setIcon(self._menu_icon("ico_report.svg"))
         act_report_library.triggered.connect(self.show_report_library)
         menu_file.addAction(act_report_library)
         menu_file.addSeparator()
-        act_open_logs = QAction(self._tr("action.open_log_folder", "Logordner öffnen"), self)
+        act_open_logs = QAction(self._tr("action.open_log_folder", "Logordner öffnen"), menu_file)
         act_open_logs.setIcon(self._menu_icon("ico_log.svg"))
         act_open_logs.triggered.connect(self.open_log_dir)
         menu_file.addAction(act_open_logs)
         menu_file.addSeparator()
-        act_settings = QAction(self._tr("action.settings", "Einstellungen"), self)
+        act_settings = QAction(self._tr("action.settings", "Einstellungen"), menu_file)
         act_settings.setIcon(self._menu_icon("ico_settings.svg"))
         act_settings.triggered.connect(lambda checked=False: self.show_settings())
         menu_file.addAction(act_settings)
-        act_backup = QAction(self._tr("backup244.title", "Einstellungen sichern und wiederherstellen"), self)
+        act_backup = QAction(self._tr("backup244.title", "Einstellungen sichern und wiederherstellen"), menu_file)
         act_backup.setIcon(self._menu_icon("ico_settings.svg"))
         act_backup.triggered.connect(self.show_settings_backup)
         menu_file.addAction(act_backup)
         menu_file.addSeparator()
-        act_exit = QAction(self._tr("action.exit", "Beenden"), self)
+        act_exit = QAction(self._tr("action.exit", "Beenden"), menu_file)
         act_exit.setIcon(self._menu_icon("ico_close.svg"))
         act_exit.triggered.connect(self.close)
         menu_file.addAction(act_exit)
@@ -12638,17 +12640,17 @@ class MainWindow(QMainWindow):
         menu_view = self.menuBar().addMenu(self._tr("menu.view", "Ansicht"))
         self.menu_view = menu_view
         self._add_surface_menu(menu_view)
-        act_favorites = QAction(self._tr("favorites244.title", "Favoriten verwalten"), self)
+        act_favorites = QAction(self._tr("favorites244.title", "Favoriten verwalten"), menu_view)
         act_favorites.setIcon(self._menu_icon("ico_status_ready.svg"))
         act_favorites.triggered.connect(self.show_favorites_manager)
         menu_view.addAction(act_favorites)
         menu_view.addSeparator()
-        theme_group = QActionGroup(self)
+        theme_group = QActionGroup(menu_view)
         theme_group.setExclusive(True)
-        self.act_theme_light = QAction(self._tr("action.theme_light", "Helles Classic-Pro-Design"), self, checkable=True)
-        self.act_theme_light_elegant = QAction(self._tr("action.theme_light_elegant", "Edles helles Design"), self, checkable=True)
-        self.act_theme_dark = QAction(self._tr("action.theme_dark", "Dunkles Classic-Pro-Design"), self, checkable=True)
-        self.act_theme_dark_gray = QAction(self._tr("action.theme_dark_gray", "Edles dunkelgraues Design"), self, checkable=True)
+        self.act_theme_light = QAction(self._tr("action.theme_light", "Helles Classic-Pro-Design"), menu_view, checkable=True)
+        self.act_theme_light_elegant = QAction(self._tr("action.theme_light_elegant", "Edles helles Design"), menu_view, checkable=True)
+        self.act_theme_dark = QAction(self._tr("action.theme_dark", "Dunkles Classic-Pro-Design"), menu_view, checkable=True)
+        self.act_theme_dark_gray = QAction(self._tr("action.theme_dark_gray", "Edles dunkelgraues Design"), menu_view, checkable=True)
         for action in (self.act_theme_light, self.act_theme_light_elegant, self.act_theme_dark, self.act_theme_dark_gray):
             theme_group.addAction(action)
         self.act_theme_light.triggered.connect(lambda: self.set_theme(THEME_LIGHT))
@@ -12660,10 +12662,10 @@ class MainWindow(QMainWindow):
         menu_view.addSeparator()
 
         # Ansicht-Menü bewusst ohne Icons: Zustände sollen über Haken sichtbar sein.
-        mode_group = QActionGroup(self)
+        mode_group = QActionGroup(menu_view)
         mode_group.setExclusive(True)
-        self.act_mode_beginner = QAction(self._tr("action.mode_beginner", "Einsteiger-Modus"), self, checkable=True)
-        self.act_mode_expert = QAction(self._tr("action.mode_expert", "Expertenmodus"), self, checkable=True)
+        self.act_mode_beginner = QAction(self._tr("action.mode_beginner", "Einsteiger-Modus"), menu_view, checkable=True)
+        self.act_mode_expert = QAction(self._tr("action.mode_expert", "Expertenmodus"), menu_view, checkable=True)
         mode_group.addAction(self.act_mode_beginner)
         mode_group.addAction(self.act_mode_expert)
         self.act_mode_beginner.triggered.connect(lambda: self.set_ui_mode(UI_MODE_BEGINNER))
@@ -12672,17 +12674,17 @@ class MainWindow(QMainWindow):
         menu_view.addAction(self.act_mode_expert)
         menu_view.addSeparator()
 
-        self.act_advanced_maintenance = QAction(self._tr("action.advanced_maintenance_unlock", "Erweiterte Wartung freischalten"), self, checkable=True)
+        self.act_advanced_maintenance = QAction(self._tr("action.advanced_maintenance_unlock", "Erweiterte Wartung freischalten"), menu_view, checkable=True)
         self.act_advanced_maintenance.setToolTip(self._tr("tooltip.advanced_maintenance", "Zeigt die Expertenkategorie Erweiterte Wartung zusätzlich an. Nur im Expertenmodus verfügbar."))
         self.act_advanced_maintenance.triggered.connect(self.set_advanced_maintenance_enabled)
         menu_view.addAction(self.act_advanced_maintenance)
         menu_view.addSeparator()
 
-        self.act_only_compatible = QAction(self._tr("action.only_compatible", "Nur kompatible Befehle anzeigen"), self, checkable=True)
+        self.act_only_compatible = QAction(self._tr("action.only_compatible", "Nur kompatible Befehle anzeigen"), menu_view, checkable=True)
         only_compatible_default, include_winre_default = ui_filter_settings()
         self.act_only_compatible.setChecked(only_compatible_default)
         self.act_only_compatible.triggered.connect(self._filter_action_changed)
-        self.act_include_winre = QAction(self._tr("action.include_winre", "WinRE / Recovery-Befehle anzeigen"), self, checkable=True)
+        self.act_include_winre = QAction(self._tr("action.include_winre", "WinRE / Recovery-Befehle anzeigen"), menu_view, checkable=True)
         self.act_include_winre.setChecked(include_winre_default)
         self.act_include_winre.triggered.connect(self._filter_action_changed)
         menu_view.addAction(self.act_only_compatible)
@@ -12691,71 +12693,71 @@ class MainWindow(QMainWindow):
         self._sync_mode_actions()
 
         menu_diagnose = self.menuBar().addMenu(self._tr("menu.diagnose", "Diagnose"))
-        act_perf = QAction(self._tr("action.performance_check", "Sioni Leistungscheck"), self)
+        act_perf = QAction(self._tr("action.performance_check", "Sioni Leistungscheck"), menu_diagnose)
         act_perf.setIcon(self._menu_icon("ico_status_cpu.svg"))
         act_perf.triggered.connect(self.show_performance_check)
         menu_diagnose.addAction(act_perf)
-        act_event_analysis = QAction(self._tr("action.event_log_analysis", "Windows-Fehleranalyse"), self)
+        act_event_analysis = QAction(self._tr("action.event_log_analysis", "Windows-Fehleranalyse"), menu_diagnose)
         act_event_analysis.setIcon(self._menu_icon("ico_event.svg"))
         act_event_analysis.triggered.connect(self.show_event_log_analysis_dialog)
         menu_diagnose.addAction(act_event_analysis)
-        act_device_driver = QAction(self._tr("action.device_driver_check", "Geräte- & Treibercheck").replace("&", "&&"), self)
+        act_device_driver = QAction(self._tr("action.device_driver_check", "Geräte- & Treibercheck").replace("&", "&&"), menu_diagnose)
         act_device_driver.setIcon(self._menu_icon("ico_plugin.svg"))
         act_device_driver.triggered.connect(self.show_device_driver_check_dialog)
         menu_diagnose.addAction(act_device_driver)
-        act_hardware_stability = QAction(self._tr("action.hardware_stability_check", "Hardware-Stabilitätscheck"), self)
+        act_hardware_stability = QAction(self._tr("action.hardware_stability_check", "Hardware-Stabilitätscheck"), menu_diagnose)
         act_hardware_stability.setIcon(self._menu_icon("cat_hardware.svg"))
         act_hardware_stability.triggered.connect(self.show_hardware_stability_dialog)
         menu_diagnose.addAction(act_hardware_stability)
-        act_memory_results = QAction(self._tr("memory.results.title", "Windows-Speicherdiagnose: Ergebnisse"), self)
+        act_memory_results = QAction(self._tr("memory.results.title", "Windows-Speicherdiagnose: Ergebnisse"), menu_diagnose)
         act_memory_results.setIcon(self._menu_icon("cat_hardware.svg"))
         act_memory_results.triggered.connect(self.show_memory_results)
         menu_diagnose.addAction(act_memory_results)
-        act_live_monitor = QAction(self._tr("action.live_system_monitor", "Live-Systemmonitor"), self)
+        act_live_monitor = QAction(self._tr("action.live_system_monitor", "Live-Systemmonitor"), menu_diagnose)
         act_live_monitor.setIcon(self._menu_icon("cat_status.svg"))
         act_live_monitor.triggered.connect(self.show_live_system_monitor_dialog)
         menu_diagnose.addAction(act_live_monitor)
-        act_diagnose_history = QAction(self._tr("action.diagnosis_history", "Diagnose-Historie"), self)
+        act_diagnose_history = QAction(self._tr("action.diagnosis_history", "Diagnose-Historie"), menu_diagnose)
         act_diagnose_history.setIcon(self._menu_icon("ico_status_history.svg"))
         act_diagnose_history.triggered.connect(self.show_diagnose_history_dialog)
         menu_diagnose.addAction(act_diagnose_history)
         menu_diagnose.addSeparator()
-        act_selftest = QAction(self._tr("action.app_selftest", "App-Selbsttest"), self)
+        act_selftest = QAction(self._tr("action.app_selftest", "App-Selbsttest"), menu_diagnose)
         act_selftest.setIcon(self._menu_icon("ico_status_ready.svg"))
         act_selftest.triggered.connect(self.show_app_selftest)
         menu_diagnose.addAction(act_selftest)
 
         menu_tools = self.menuBar().addMenu(self._tr("menu.tools", "Werkzeuge"))
-        act_dashboard = QAction(self._tr("action.system_status_dashboard", "Systemstatus-Dashboard"), self)
+        act_dashboard = QAction(self._tr("action.system_status_dashboard", "Systemstatus-Dashboard"), menu_tools)
         act_dashboard.setIcon(self._menu_icon("cat_status.svg"))
         act_dashboard.triggered.connect(self.show_system_status_dashboard)
         menu_tools.addAction(act_dashboard)
-        act_update_center = QAction(self._tr("action.windows_update_center", "Windows-Update-Spezialseite"), self)
+        act_update_center = QAction(self._tr("action.windows_update_center", "Windows-Update-Spezialseite"), menu_tools)
         act_update_center.setIcon(self._menu_icon("cat_update.svg"))
         act_update_center.triggered.connect(self.show_windows_update_center)
         menu_tools.addAction(act_update_center)
-        act_forum_support = QAction(self._tr("action.forum_support_package", "Supportpaket für Forum erstellen"), self)
+        act_forum_support = QAction(self._tr("action.forum_support_package", "Supportpaket für Forum erstellen"), menu_tools)
         act_forum_support.setIcon(self._menu_icon("ico_support.svg"))
         act_forum_support.triggered.connect(self.export_forum_support_package)
         menu_tools.addAction(act_forum_support)
-        act_forum_info = QAction(self._tr("action.forum_info_copy", "Foreninfo kopieren"), self)
+        act_forum_info = QAction(self._tr("action.forum_info_copy", "Foreninfo kopieren"), menu_tools)
         act_forum_info.setIcon(self._menu_icon("ico_copy.svg"))
         act_forum_info.triggered.connect(self.copy_forum_info)
         menu_tools.addAction(act_forum_info)
-        act_assistant = QAction(self._tr("action.repair_assistant", "Reparatur-Assistent"), self)
+        act_assistant = QAction(self._tr("action.repair_assistant", "Reparatur-Assistent"), menu_tools)
         act_assistant.setIcon(self._menu_icon("ico_assistant.svg"))
         act_assistant.triggered.connect(self.show_repair_assistant)
         menu_tools.addAction(act_assistant)
-        act_history = QAction(self._tr("action.session_history", "Verlauf / Sitzungen"), self)
+        act_history = QAction(self._tr("action.session_history", "Verlauf / Sitzungen"), menu_tools)
         act_history.setIcon(self._menu_icon("ico_update_history.svg"))
         act_history.triggered.connect(self.show_history)
         menu_tools.addAction(act_history)
-        act_preflight = QAction(self._tr("action.preflight_selected", "Preflight-Prüfung für ausgewählten Befehl"), self)
+        act_preflight = QAction(self._tr("action.preflight_selected", "Preflight-Prüfung für ausgewählten Befehl"), menu_tools)
         act_preflight.setIcon(self._menu_icon("ico_status_protection.svg"))
         act_preflight.triggered.connect(self.show_preflight_for_selected)
         menu_tools.addAction(act_preflight)
         if PUBLIC_PLUGIN_UI_ENABLED:
-            act_plugin_manager = QAction(self._tr("action.plugin_manager", "Plugin-Verwaltung"), self)
+            act_plugin_manager = QAction(self._tr("action.plugin_manager", "Plugin-Verwaltung"), menu_tools)
             act_plugin_manager.setIcon(self._menu_icon("ico_plugin.svg"))
             act_plugin_manager.triggered.connect(self.show_plugin_manager)
             menu_tools.addAction(act_plugin_manager)
@@ -12775,34 +12777,34 @@ class MainWindow(QMainWindow):
             (self._tr("tool.services", "Dienste"), "services.msc", "ico_update_services.svg"),
             (self._tr("tool.task_scheduler", "Aufgabenplanung"), "taskschd.msc", "ico_task.svg"),
         ]:
-            act = QAction(label, self)
+            act = QAction(label, menu_tools)
             act.setIcon(self._icon(icon_name))
-            act.triggered.connect(lambda checked=False, c=cmd: self.launch_external(c))
+            act.triggered.connect(lambda checked=False, c=cmd: self.handle_run(TOOLS[c.casefold()]))
             menu_tools.addAction(act)
 
         menu_help = self.menuBar().addMenu(self._tr("menu.help", "Hilfe"))
-        act_help = QAction(self._tr("action.open_manual", "Handbuch / Hilfe öffnen"), self)
+        act_help = QAction(self._tr("action.open_manual", "Handbuch / Hilfe öffnen"), menu_help)
         act_help.setIcon(self._menu_icon("ico_info.svg"))
         act_help.triggered.connect(self.show_help)
         menu_help.addAction(act_help)
-        act_website = QAction(self._tr("action.project_website", "Sioni-Website öffnen"), self)
+        act_website = QAction(self._tr("action.project_website", "Sioni-Website öffnen"), menu_help)
         act_website.setIcon(self._menu_icon("ico_info.svg"))
         act_website.triggered.connect(self.open_project_website)
         menu_help.addAction(act_website)
         if DONATION_LINKS_ENABLED:
-            act_donate = QAction(self._tr("action.project_donate", "Projektinformation"), self)
+            act_donate = QAction(self._tr("action.project_donate", "Projektinformation"), menu_help)
             act_donate.setIcon(self._menu_icon("ico_donate.svg"))
             act_donate.triggered.connect(self.show_donation)
             menu_help.addAction(act_donate)
-        act_trust = QAction(self._tr("action.security_privacy", "Sicherheit / Datenschutz"), self)
+        act_trust = QAction(self._tr("action.security_privacy", "Sicherheit / Datenschutz"), menu_help)
         act_trust.setIcon(self._menu_icon("ico_status_protection.svg"))
         act_trust.triggered.connect(self.show_trust)
         menu_help.addAction(act_trust)
-        act_app_update = QAction(self._tr("app_update.menu", "Nach App-Updates suchen …"), self)
+        act_app_update = QAction(self._tr("app_update.menu", "Nach App-Updates suchen …"), menu_help)
         act_app_update.setIcon(self._menu_icon("ico_refresh.svg"))
         act_app_update.triggered.connect(lambda: self._sioni_updater.show())
         menu_help.addAction(act_app_update)
-        act_about = QAction(self._tr("action.about_app", "Über die App"), self)
+        act_about = QAction(self._tr("action.about_app", "Über die App"), menu_help)
         act_about.setIcon(self._menu_icon("app_icon.svg"))
         act_about.triggered.connect(self.show_about)
         menu_help.addAction(act_about)
@@ -13147,6 +13149,8 @@ class MainWindow(QMainWindow):
         self.command_tree.setColumnWidth(1, 92)
         self.command_tree.setColumnWidth(2, 118)
         self.command_tree.setColumnWidth(3, 128)
+        self._table_width = TableWidth(self.command_tree)
+        self.command_tree.installEventFilter(self._table_width)
         # Leave recommended mode before the existing controller handles a header click.
         header.sectionClicked.connect(self._command_order_header_clicked)
         _configure_sortable_view(self.command_tree, initial_column=0, view_id="commands")
@@ -13435,7 +13439,10 @@ class MainWindow(QMainWindow):
         rewritten in place, but newly opened dialogs use the active language.
         """
         try:
+            old_menus = [a.menu() for a in self.menuBar().actions() if a.menu()]
             self.menuBar().clear()
+            for menu in old_menus:
+                menu.deleteLater()
             self._build_menu()
             if hasattr(self, "comfort"):
                 self.comfort.add_view_action(self.menu_view)
@@ -13530,7 +13537,7 @@ class MainWindow(QMainWindow):
             try:
                 self.logger.log_exception("LANGUAGE_LIVE_REFRESH_FAILED", exc)
             except Exception:
-                pass
+                _note_fallback()
 
     def _status_language_changed(self) -> None:
         # Fallback für ältere lokale Teststände, falls dort noch ein Status-QComboBox
@@ -13616,7 +13623,7 @@ class MainWindow(QMainWindow):
                 )
             self._append_display_output("\n".join(lines))
         except Exception:
-            pass
+            _note_fallback()
 
     def _apply_output_panel_state(self) -> None:
         if hasattr(self, "comfort"):
@@ -13693,7 +13700,7 @@ class MainWindow(QMainWindow):
         self.category_list.blockSignals(True)
         self.category_list.clear()
         all_count = self._category_count(None)
-        all_item = QListWidgetItem(f"{self._category_label(None)}  ({all_count}/{len(COMMANDS)})")
+        all_item = QListWidgetItem(f"{self._category_label(None)}  ({all_count}/{available_count(COMMANDS)})")
         all_item.setData(ID_ROLE, "__all__")
         all_item.setIcon(self._icon(CATEGORY_ICONS.get("Systemdateien", "cat_system.svg")))
         self.category_list.addItem(all_item)
@@ -13758,7 +13765,7 @@ class MainWindow(QMainWindow):
         """Index the visible name and type; generic help mentions are not results."""
         hay = self._command_search_cache.get(spec.id)
         if hay is None:
-            hay = " ".join((self._command_title(spec), self._command_type_label(spec))).casefold()
+            hay = searchable(spec, self._command_title(spec), self._command_type_label(spec))
             self._command_search_cache[spec.id] = hay
         return hay
 
@@ -13860,7 +13867,7 @@ class MainWindow(QMainWindow):
                 if plugin.plugin_id == plugin_id:
                     return plugin
         except Exception:
-            pass
+            _note_fallback()
         return None
 
     def _populate_plugin_commands(self, search: str = "", current_id: str | None = None) -> None:
@@ -14025,7 +14032,7 @@ class MainWindow(QMainWindow):
             self._populate_categories()
             self._populate_plugin_commands(current_id=self._plugin_item_id(plugin))
         except Exception:
-            pass
+            _note_fallback()
 
     def _refresh_command_order_labels(self) -> None:
         self.command_order_label.setText(self._tr("command_order.label", "Reihenfolge:"))
@@ -14160,10 +14167,10 @@ class MainWindow(QMainWindow):
         self.command_tree.blockSignals(False)
 
         mode_label = self._ui_mode_label(getattr(self, "ui_mode", UI_MODE_BEGINNER))
-        self.command_count_label.setText(self._tr("table.commands_count_mode_total", "Befehle · {mode}: {count} von {total}", mode=mode_label, count=len(specs), total=len(COMMANDS)))
+        self.command_count_label.setText(self._tr("table.commands_count_mode_total", "Befehle · {mode}: {count} von {total}", mode=mode_label, count=len(specs), total=available_count(COMMANDS)))
         visible_mode = self._tr("filter.compatible", "Kompatible") if self._only_compatible_enabled() else self._tr("filter.all", "Alle")
         winre_text = self._tr("filter.include_winre_suffix", " · inkl. WinRE") if self._only_compatible_enabled() and self._include_winre_enabled() else ""
-        mode_hint = (self._tr("table.mode_hint_full", "vollständige Liste") if len(specs) == len(COMMANDS)
+        mode_hint = (self._tr("table.mode_hint_full", "vollständige Liste") if len(specs) == available_count(COMMANDS)
                      else self._tr("table.mode_hint_filtered", "gefilterte Liste")) if getattr(self, "ui_mode", UI_MODE_BEGINNER) == UI_MODE_EXPERT else self._tr("table.mode_hint_core", "reduzierte Kernliste")
         self.table_hint_label.setText(self._tr("table.filter_hint_line", "{mode}: {hint} · {visible}{winre}", mode=mode_label, hint=mode_hint, visible=visible_mode, winre=winre_text))
         self._refresh_sidebar_info(len(specs))
@@ -14245,8 +14252,11 @@ class MainWindow(QMainWindow):
         # In-App-Module dürfen nicht über Terminal/URI gestartet werden.
         # Sie werden ausschließlich intern geroutet, damit Windows keinen
         # unbekannten "In-App-Modul:"-Link an den Store übergibt.
-        self.btn_terminal.setEnabled(self.runner is None and not self._is_in_app_module_spec(spec) and spec.run_mode != "copy_only")
-        self.btn_terminal.setToolTip(self._tr("terminal.sequence_controlled", "Diese Befehlsfolge läuft Schritt für Schritt in der App. Hier bleiben Vorprüfung, Abbruch und Dienstwiederherstellung verfügbar.") if len(spec.commands) > 1 else "")
+        managed = spec.run_mode in {"capture", "direct"} and (spec.id not in safety.DIAGNOSTICS or len(spec.commands) > 1)
+        can_check = safety.can_recheck(spec)
+        self.btn_terminal.setText(self._tr("s311.check", "Nur prüfen") if can_check else self._tr("s311.managed", "App-intern") if managed else self._tr("action.terminal_start", "Im Terminal starten"))
+        self.btn_terminal.setEnabled((can_check or not managed) and self.runner is None and not self._is_in_app_module_spec(spec) and spec.run_mode != "copy_only")
+        self.btn_terminal.setToolTip(self._tr("s311.next", "Nur prüfen") if can_check else self._tr("terminal.sequence_controlled", "Diese Befehlsfolge läuft Schritt für Schritt in der App. Hier bleiben Vorprüfung, Abbruch und Dienstwiederherstellung verfügbar.") if len(spec.commands) > 1 else "")
         self.btn_copy_selected.setEnabled(True)
         self.btn_details_selected.setEnabled(True)
         if spec.run_mode == "copy_only":
@@ -14372,6 +14382,16 @@ class MainWindow(QMainWindow):
         if not spec or spec.run_mode == "copy_only":
             return
         if not self._check_command_prerequisites(spec):
+            return
+        if safety.can_recheck(spec):
+            if is_windows() and spec.admin_required and not is_admin():
+                QMessageBox.information(self, self._tr("admin.required_title", "Administratorrechte erforderlich"),
+                                        self._tr("action.admin_restart", "Als Admin neu starten"))
+                return
+            from dataclasses import replace
+            label = self._tr("s311.check", "Nur prüfen") + " · " + self._command_title(spec)
+            check = replace(spec, title=label, commands=(label,))
+            self._start_capture_command(check, verify_only=True)
             return
         if spec.id not in safety.DIAGNOSTICS or len(spec.commands) > 1:
             # A separate shell per command races repairs and bypasses recovery.
@@ -15099,7 +15119,7 @@ class MainWindow(QMainWindow):
 
         self._start_capture_command(spec)
 
-    def _start_capture_command(self, spec: CommandSpec) -> None:
+    def _start_capture_command(self, spec: CommandSpec, *, verify_only=False) -> None:
         if self.runner is not None or self._shutdown_pending:
             return
         self._flush_output()
@@ -15119,6 +15139,8 @@ class MainWindow(QMainWindow):
         self.current_command_started_at = datetime.now()
         self.last_output_analysis = None
         runner = RunnerHandle(spec, translator=self._translator, parent=self)
+        if verify_only:
+            runner.verification_only = True
         self.runner = runner
         runner.output.connect(lambda text, r=runner: self._runner_output(text, r))
         runner.started.connect(lambda command, r=runner: self._runner_command_started(command, r))
@@ -15411,6 +15433,17 @@ class MainWindow(QMainWindow):
         captured_output = "".join(self.current_command_output)
         admin_state = is_admin()
         analysis = analyze_command_output(spec, captured_output, code, admin_state=admin_state)
+        if getattr(finished_runner, "verification_only", False) and code == 0 and "[CHECK OPEN]" not in captured_output:
+            from .output_analysis import OutputAnalysis
+            title = self._tr("s311.check", "Nur prüfen")
+            detail = finished_runner.verification_result[1]
+            analysis = OutputAnalysis(title, "success", detail, self._tr("status.ready", "Bereit"), ("Check only",))
+        if "[CHECK CANCELLED]" in captured_output or "[CHECK OPEN]" in captured_output:
+            from .output_analysis import OutputAnalysis
+            title = self._tr("s311.open", "Wirkung ungeprüft")
+            detail = self._tr("s311.cancel", "Nachprüfung abgebrochen") if "[CHECK CANCELLED]" in captured_output else self._tr("s311.limited", "Nur Teilprüfung")
+            analysis = OutputAnalysis(title, "warning", detail, self._tr("s311.next", "Diagnose ausführen"), ("Result unconfirmed",))
+            status_text, state = title, "warning"
         self.last_output_analysis = analysis
         self._last_result_data = (spec, analysis, captured_output, code)
         self.run_feedback.setText(result_text(spec, analysis, captured_output, code, self._translator, self._command_title(spec)))

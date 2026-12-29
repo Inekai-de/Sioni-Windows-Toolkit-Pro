@@ -106,7 +106,7 @@ class CommandGrid(QWidget):
         for previous in self.cards:
             self.grid.removeWidget(previous)
             previous.hide()
-            previous.deleteLater()
+            # Retained by the shell for the next filter change.
         self.cards = cards
         self.columns = 0
         self._geometry_key = None

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "app_version": "3.1",
-  "build_contract": "SioniStandard2026-3.1",
+  "app_version": "3.1.1",
+  "build_contract": "SioniStandard2026-3.1.1",
   "beginner_command_ids": [
     "chkdsk_scan",
     "component_analyze",
@@ -115,7 +115,7 @@
     "Empfehlungen",
     "HTML",
     "CSV",
-    "3.1"
+    "3.1.1"
   ],
   "dialog_tr_audit_findings": [],
   "german_reststring_audit": {
@@ -503,25 +503,25 @@
   },
   "windows_distribution_matrix_contract": {
     "schema_version": 1,
-    "app_version": "3.1",
+    "app_version": "3.1.1",
     "artifacts": {
       "onedir": {
         "format": "zip",
         "build_mode": "PyInstaller --onedir",
-        "output": "dist_onedir/Sioni_Windows_Toolkit_Pro_3.1_Onedir_Windows_x64.zip",
+        "output": "dist_onedir/Sioni_Windows_Toolkit_Pro_3.1.1_Onedir_Windows_x64.zip",
         "portable_marker": false
       },
       "portable": {
         "format": "zip",
         "build_mode": "PyInstaller --onefile",
-        "output": "dist_portable/Sioni_Windows_Toolkit_Pro_3.1_Portable_Windows_x64.zip",
+        "output": "dist_portable/Sioni_Windows_Toolkit_Pro_3.1.1_Portable_Windows_x64.zip",
         "portable_marker": "portable.flag",
         "data_root": "<EXE>/Data"
       },
       "installer": {
         "format": "exe",
         "payload": "PyInstaller --onedir",
-        "output": "dist_installer/Sioni_Windows_Toolkit_Pro_3.1_Setup_Windows_x64.exe",
+        "output": "dist_installer/Sioni_Windows_Toolkit_Pro_3.1.1_Setup_Windows_x64.exe",
         "program_files": true,
         "compiler_major": 7
       }
@@ -543,12 +543,12 @@
       "inno6_max_path_compatibility": false,
       "canonical_iss_mutated": false,
       "cleanup_after_compile": true,
-      "final_setup_copied_to": "dist_installer/Sioni_Windows_Toolkit_Pro_3.1_Setup_Windows_x64.exe"
+      "final_setup_copied_to": "dist_installer/Sioni_Windows_Toolkit_Pro_3.1.1_Setup_Windows_x64.exe"
     }
   },
   "installer_short_path_staging_contract": {
     "schema_version": 1,
-    "app_version": "3.1",
+    "app_version": "3.1.1",
     "trigger": "Windows real build: Inno Setup 6 path-not-found after successful onedir build under deep project path",
     "compiler_support": [
       "Inno Setup 7"

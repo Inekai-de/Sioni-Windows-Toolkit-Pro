@@ -1,0 +1,192 @@
+{
+  "methods": {
+    "_build_menu": {
+      "before": "987f441906188cd1c7eb0fc2088c8fc3744e8462d02eb3c7eadb8afb44129f32",
+      "after": "b5ab90dc2f2f6ee5916d0f8e6a2db6582d9b1ea6da73f9c980431555c890c572"
+    },
+    "_build_command_list": {
+      "before": "253244290daf2fafef71809efb6bbd5928fad1e937baeaacf5ebe5a920ca5b81",
+      "after": "2eaea7a42c50f2284ef16c9a9205951e2f93486e7b3da1a58005fad67b14bd9c"
+    },
+    "_apply_language_to_visible_ui": {
+      "before": "3ca2b77f53ee6d36b8dad8e21e91e7ddd92dfe1704aeeea94ae5a4c19e98ec7e",
+      "after": "628a33c32041cc7c1a673aba8a8f712cadcefa4b91a7fe5159e696baa3b5ffb9"
+    },
+    "_write_startup_log_lines": {
+      "before": "abf126319b991f4f62d1d89b629e9b6f7edd87b2a221b92234573b83f3ee7819",
+      "after": "55fe466b55fe96a64c8df8e9a83ed0eaa5f55cb3a349f0df7559e5db189a928e"
+    },
+    "_populate_categories": {
+      "before": "1c0eaf529a5d1f8d2655c79ec7b94cf7bf57a118921e27dc33576e537dfd4861",
+      "after": "0d05da4dfcb277c9d24aee6f3783e32a6ce4c3d0798ff8fcbb5769eb2267d605"
+    },
+    "_command_search_text": {
+      "before": "2af88549ae2e67b73793856719974b18942352a583136740c5543c06ccce0cd8",
+      "after": "0d186037b153a8bfc1f451b5c0108d40abf3aa2668f27b6335e13504f1213381"
+    },
+    "_plugin_by_item_id": {
+      "before": "b94494394286422258e1153dbe956fd774e66dff62804427fe2907f2adcf405b",
+      "after": "20023e42b9c27336bbf7de9299d5f82be9e0f542e4d11c3a5e2a6702204d8418"
+    },
+    "_run_plugin_from_main": {
+      "before": "3beb574955feca4f20e5b478614be857a824ace8a0c102f26f5ebf682dbcd2eb",
+      "after": "5927424522139abd13ff4db187ed5645817718c83a32321059f529e7bc261deb"
+    },
+    "_populate_commands": {
+      "before": "f14d6291a0bd9fabb61e817bf0fdfd1a7edbedcb45491fd3ae95741379cd3f0c",
+      "after": "203200632ab10be6a8499c1b20470e5eec68fd0c08dca4fa54857bc884d8bcd5"
+    },
+    "_show_spec_in_detail": {
+      "before": "ab53337a2232cadcf9083705b46c667ee2b772e4e744fd2cea71367a4d76510a",
+      "after": "1a564ae65209314b7723faaaf11b9e45e11e2c9ed2da8733a5e212d3dd99bba4"
+    },
+    "_run_selected_terminal": {
+      "before": "eb605d552f04e496c110184539c50040e4012b8ede87e5929daede7f377a1e11",
+      "after": "1fbc2dd6e365426e9fc33ea5d85f29a0abb74666ac470e53c20e031df0202f20"
+    },
+    "_start_capture_command": {
+      "before": "0bb4a6c62f874b947a21976c7c6fa154861815463986ad53cffc21549b7eb8f0",
+      "after": "2405376aa3608862c53c364734869aefc48f017988517d2faf9ef643a515eca7"
+    },
+    "command_finished": {
+      "before": "c094bd65f2ca845501e402ef487d516e128cfee0a8228002941a433c91d2d3d3",
+      "after": "fb6cff6b682c694c0601dba5f0ef31c93ee8618011f34cf5c2756f5d693b668d"
+    }
+  },
+  "files": {
+    "app/app_info.py": {
+      "before": "1e3b54b0d13c9cce8ae1fb4dedd45c9584320fcb08bd0c49931a7b6b5c69b994",
+      "after": "981b724c185731796a3eb44581773867b60ad8bb97864fd30a49dac33af25ed0"
+    },
+    "app/app_selftest.py": {
+      "before": "104459860774d9ed9adf2f5b7b31578c7ba1ba80f3824b4e921c2d1b2381a358",
+      "after": "af7eff2d4bdfdd690cfb6f86974d2e5da8490d0a0254e30e86952babcc94ae0f"
+    },
+    "app/assets/release_docs/RELEASE_NOTES.txt": {
+      "before": "775ebe66e33a985b7bf1ea21db8143dc19fb6e6fa6ad598d6274dfc12f2ab0ed",
+      "after": "bbe1fb05facc85c470dcab8ad123858dde42bea3a6a6e8bdffb664a53c99bf25"
+    },
+    "app/assets/runtime_audit_manifest.json": {
+      "before": "7b00f0f78c05a2d25f1c2a2c53e68449e8b29413e314879942e4d899ac9c3754",
+      "after": "0e3cec2fdfb59555b4d119e184fe2532976de1fef191e83ef2602437d8235acf"
+    },
+    "app/assistant_advisor.py": {
+      "before": "7d2989e8ab6f4989df4f2d429970816cff89c3f8f68cbc968f06c1837917c18f",
+      "after": "730f2bece7bf6518ec1bade3145b6874228c13eef67a5c9d00f86e6102d3faf3"
+    },
+    "app/comfort.py": {
+      "before": "0e749cd7da6ce1d67cb2f5b6fbc807443c36b1da23842d93720fbdc8dcdab359",
+      "after": "ea9e725adcd0c08b1088945f9f0ade3410a0ee26d23492a7b8a8f14e32fcddf3"
+    },
+    "app/command_catalog.py": {
+      "before": "a5d755fbd6b4097ec57aba12e1e0909ad0f338732276fd35db844de740f619e3",
+      "after": "82ed4899cc6790224d54b725279058b65fb48a034d0f7677b4def851548c5c9e"
+    },
+    "app/command_execution_policy.py": {
+      "before": "08d9780b546eda303e15f0d232914f50c638d5177f648602993699e498b80d2d",
+      "after": "0c8e4141e58d0706f2e4fd98f3f8917532d41388d51e2f8916a15d6e2f87d943"
+    },
+    "app/command_grid.py": {
+      "before": "5cd95926172770d38d291dfbdc21ed1f75597bcfbc3fba19128c8d23c3bd395e",
+      "after": "710735e04705c42c51a0071d623d5700ac80f9bc2f845d86de712a61be91acb7"
+    },
+    "app/command_localization.py": {
+      "before": "c09e9a608d7c21f32697b7600b95c08d753f93135bdf640a2ad78cfcccf0dc9c",
+      "after": "33e7547886ad386751d265f1cdbc14b92223397b5aa1b4ff23564db97d63437f"
+    },
+    "app/diagnostics.py": {
+      "before": "6db1fcd4df27598cb9850d741f5f173d0e8a01c7a7c820b786ba58632d1dde0a",
+      "after": "5d441bd3c4520d262e2aa7aea202a4dd87a940358cfbb12d8f26c54db7d418ff"
+    },
+    "app/help_content.py": {
+      "before": "50be9e64ef4b46f8d7f21fa3ae6522a592921963e6f6a754f401292b33977bd8",
+      "after": "a909615e64a6d219643578e731a5ef7b62b188d2fbded9909af1df39063a7766"
+    },
+    "app/history_store.py": {
+      "before": "93dfd69c915d460b19aa9194d86b85d6ff34057e701cd594e706f78e9bb6556b",
+      "after": "13799f69e0375cb52dece23e56ca3ce99d4408e8ab166dddb9a77c5fde9c968d"
+    },
+    "app/locales/de.json": {
+      "before": "1bd81f26257ad4c95e9b37d160d8031529c26b417c915c34da8af29763115a58",
+      "after": "9a9c3c02aa4048e70c79cf6726098403d86fc445a7ec50a926d47968d05f2894"
+    },
+    "app/locales/en.json": {
+      "before": "5e9104af067a2bfaaf3b2e9221300a8f2d8ea57836dcbbe09544bb03b396a945",
+      "after": "2a16673311c38e114a68c0d94833616468a34f847dd2aba3d800739f10819caa"
+    },
+    "app/locales/es.json": {
+      "before": "f7c05916887cf0743ff77bb2cdc5d3373e804b72b3293dc96f4ecb13e479130c",
+      "after": "3312978cdd00bfad7d5125e9fa9e63bf664c5a6300d55fd01dff111e2a23f802"
+    },
+    "app/locales/fr.json": {
+      "before": "8aa63d1b7c2148637601b33a6a0ab3cae9c0a1c56f3d287c0e063c675d10c384",
+      "after": "8a685f473b5a978304dbb064ffc28cbbe292078ebdbd7fd7e7e28900ac894595"
+    },
+    "app/locales/it.json": {
+      "before": "89a649fd78721d2015c66ee281316640c91712dfc4db82b244c08a6f4324b4c2",
+      "after": "08f1d10becfe6f4a1f69b2a86df356e5a7a08a19e314ea366e413f0cd2b28c66"
+    },
+    "app/locales/pt.json": {
+      "before": "d4789574397bf116b72b85e342de5d27f707ae8abd63b593e74236fd8320230e",
+      "after": "7bcb9f292a392cddfd6fbf280ba272400b8e1440e6cb4eadca0314ffc47a763f"
+    },
+    "app/os_compat.py": {
+      "before": "4149ef3b35714fb9167a98563cf268a4908985ca76c9b1151aabb85801c62e23",
+      "after": "f09ae419315ee3050dd87236a79d2abeb2b3d67dee37078ac5448a26fde1c949"
+    },
+    "app/output_analysis.py": {
+      "before": "397e782179b592c4c48bfcc15fa18075d0b5700cd2fbe9d21eca0183ae2c62e5",
+      "after": "c4e8fe980a7792014b8851bd4e8a5bb05304aa7ecdd178815a7efa50d0ac9a36"
+    },
+    "app/plugin_system.py": {
+      "before": "bc976ba06a9e02f052e8b254fd063b64e780510f0a8134338f5e11423fde3368",
+      "after": "35cc2682c2c4b08a6847e28c73f4ef9f085afb6f6807fac2badb46246da45825"
+    },
+    "app/preflight.py": {
+      "before": "6b337bc487a7bee750c3a1fea46cccd50e0d4bc9e3ef925dd80bc2e7e3bdd3c2",
+      "after": "3d22ea10a64ea086956d313a9757f6bf6295128e7c571e3972b302350f6b51f4"
+    },
+    "app/process_runner.py": {
+      "before": "79214b141ab972d58614ac4400e25b69cc96c153b8c1456dc97341d059a44d5f",
+      "after": "e4e847e927c37f2563835b26b27340f566d794e23a75444d4ec3e4f9e26657af"
+    },
+    "app/repair_safety.py": {
+      "before": "28f07ff7003929209bc106ff54c08e1d0b255a7ee72c1d5aef28b12b7a0d85e4",
+      "after": "8864b4e873f8780ffde3ab6cb0128aac17175bdac461ae16ea1730018183e75f"
+    },
+    "app/restore_points.py": {
+      "before": "f60523b8d906076be26c7ac054e727be8cc307eb4b9562755529378154e64374",
+      "after": "8ce39f24427c75098f8816fa91451cb80683e2b57d9814b72b5fbcf7ada55f15"
+    },
+    "app/session_report.py": {
+      "before": "c15b6afb10f82c7cc902275b9e1b405c9a9a2b493afed679ac238f8c4cb495f8",
+      "after": "4ec486ef1fe95dbd7dcd496ca1708bb7f1ba18a38adc6173da6a497e92564109"
+    },
+    "app/support_package.py": {
+      "before": "b8508557ba99b9ba0a2bd46740c2587d1ac0c8af4195eb716ecb82f1735ae935",
+      "after": "47e6987d6a651de4a72f93cfc21ba6f15ff6b98d96f1f00caa115e677de9d6a3"
+    },
+    "app/tile_shell.py": {
+      "before": "092bb5841f1710666db26f041f30cd2d2f199369097b159633153ba47d3435f8",
+      "after": "c2973c042f1a7ed1a3b61a371e553469c7a1c41cd014bc898f957d1fbb69185a"
+    },
+    "app/trust_content.py": {
+      "before": "48c0e10c58e068b749aa05be0a5c64c15a3712621cf417ede95067928756be80",
+      "after": "f7d16349ebb3dad59a5fdf8d8e27a159ef2007c75568eeadfd7d9b4642fb012b"
+    },
+    "app/windows_event_analysis.py": {
+      "before": "4ffe29c0aac5b781b727b3ba32a81b683e8ddb41a12dc7d168e8be4586caa01a",
+      "after": "4aeee35cd9e15708df67756329cf0fef008f160886cd7d352d0584d6fa0740ab"
+    }
+  },
+  "normalized": {
+    "app/help_content.py": {
+      "before": "0be37efb943736d38101f346bce961513d7309bd4e4ae046dedaba47d16052e5",
+      "after": "59c670f5d5a8fae5bb51f74492e748d27dc5fc08a970fc38be54f002e87812c2"
+    },
+    "app/trust_content.py": {
+      "before": "1b341d5af0e8f2e8a11ff0c87f3cf957298cb7ae775eec003e2fe792d9a041cd",
+      "after": "25b1b721ee989be3a50d21c0cca62b9ef33dd399278bd5a2cfd8f1d4a5352a60"
+    }
+  }
+}

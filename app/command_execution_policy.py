@@ -23,16 +23,8 @@ _AFFIRMATIVE_BY_LANGUAGE = {
 }
 
 
-_UPDATE_CACHE_RENAME_PATHS = {
-    r"ren c:\windows\softwaredistribution softwaredistribution.old": (
-        r"C:\Windows\SoftwareDistribution",
-        r"C:\Windows\SoftwareDistribution.old",
-    ),
-    r"ren c:\windows\system32\catroot2 catroot2.old": (
-        r"C:\Windows\System32\catroot2",
-        r"C:\Windows\System32\catroot2.old",
-    ),
-}
+from .update_paths import CACHE
+_UPDATE_CACHE_RENAME_PATHS = {cmd.lower(): paths for cmd, paths in CACHE.items()}
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "3.1",
-  "svg_sha256": "64c5b05f2b67930c02db7d22b0256693918e4474d328c16bcafb034e6aa9cac0",
-  "png_sha256": "17d185741c878e3d56d2d70e3bf2592b6f19a6771e1952e176042045fde35b4e",
+  "version": "3.1.1",
+  "svg_sha256": "27650a20f99a2165bf0a2d9296d9009ff9842187ec0f50d1413f9dc47eed5930",
+  "png_sha256": "7b1572bf7fda4d2fc9743c2b6c2f74c6cc57472687bf69ad13c2c2c4620fe44f",
   "width": 656,
   "height": 1256
 }

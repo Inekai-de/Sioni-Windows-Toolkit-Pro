@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QRect, QRectF, QSize, Qt
+from PySide6.QtCore import QTimer, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -336,7 +336,9 @@ class TileShell(QWidget):
         heading_row.addWidget(self.risk_legend)
         list_panel.layout().insertLayout(0, heading_row)
         list_panel.layout().insertWidget(1, controls)
+        self._card_pool = {}
         self.card_container = CommandGrid()
+        window.command_tree.itemClicked.connect(lambda *_: self._reveal_action())
         self.command_grid = self.card_container.grid
         list_panel.layout().insertWidget(2, self.card_container)
         self.shared.add(listing, window.command_tree, 1)
@@ -757,7 +759,16 @@ class TileShell(QWidget):
             unavailable = command_id in WINGET_COMMAND_IDS and winget_missing
             if unavailable:
                 subtitle = self.owner._tr("prerequisite247.winget_missing")
-            cards.append(CommandRow(self, command_id, title, subtitle, icon, unavailable))
+            card = self._card_pool.get(command_id)
+            signature = (title, subtitle, icon, unavailable, self.owner.language, self.owner.theme)
+            if card is None or card._presentation != signature:
+                if card is not None:
+                    card.hide()
+                    card.deleteLater()
+                card = CommandRow(self, command_id, title, subtitle, icon, unavailable)
+                card._presentation = signature
+                self._card_pool[command_id] = card
+            cards.append(card)
         self.command_cards = cards
         self.card_container.replace(cards)
         self.commands_heading.setText(
@@ -774,9 +785,17 @@ class TileShell(QWidget):
             item = tree.topLevelItem(index)
             if item.data(0, ID_ROLE) == command_id:
                 tree.setCurrentItem(item)
-                self.owner._command_selected(item)
                 self._selection_changed()
+                self._reveal_action()
                 return
+
+    def _reveal_action(self):
+        if self.active and self.page == "commands":
+            QTimer.singleShot(0, self, self._scroll_to_action)
+
+    def _scroll_to_action(self):
+        if self.active and self.page == "commands" and self.owner._selected_spec():
+            self.command_scroll.ensureWidgetVisible(self.owner.btn_execute, 12, 90)
 
     def reveal_selection(self):
         self.page = "commands"

@@ -197,7 +197,7 @@ class ComfortController(QObject):
         self.result_row.hide()
 
     def add_view_action(self, menu):
-        action = QAction(self.tr("reset_layout"), self.window)
+        action = QAction(self.tr("reset_layout"), menu)
         action.triggered.connect(self.reset_layout)
         menu.addSeparator()
         menu.addAction(action)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import html
 from typing import Iterable, Any
 
@@ -21,7 +22,7 @@ def _logo_uri() -> str:
         if HELP_LOGO.exists():
             return HELP_LOGO.as_uri()
     except Exception:
-        pass
+        _note_fallback()
     return ""
 
 
@@ -826,7 +827,7 @@ def _translator_text(translator: Any | None, key: str, default: str, **values: o
         if translator is not None and hasattr(translator, "text"):
             return translator.text(key, default, **values)
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else default
     except Exception:
@@ -969,7 +970,7 @@ def manual_html(commands: Iterable[CommandSpec] = COMMANDS, categories: Iterable
             if translator is not None and hasattr(translator, "text"):
                 return translator.text(key, default, **values)
         except Exception:
-            pass
+            _note_fallback()
         try:
             return default.format(**values) if values else default
         except Exception:

@@ -23,11 +23,13 @@ from test_200_icons_and_performance import qt_application, window  # noqa: F401
 
 def test_main_structure_and_all_other_flows_are_identical_to_246(window):
     def reviewed(name, previous, group="files"):
-        delta=json.loads(Path(__file__).with_name("CHANGE_MANIFEST_31.json").read_text())[group].get(name)
-        if delta is None:
-            return previous
-        assert delta["before"]==previous, name
-        return delta["after"]
+        for manifest in ("CHANGE_MANIFEST_31.json","CHANGE_MANIFEST_311.json"):
+            key = "normalized" if manifest=="CHANGE_MANIFEST_311.json" and name in {"app/help_content.py","app/trust_content.py"} else group
+            delta=json.loads(Path(__file__).with_name(manifest).read_text())[key].get(name)
+            if delta is not None:
+                assert delta["before"]==previous, name
+                previous=delta["after"]
+        return previous
     root=Path(__file__).resolve().parents[1]
     contract=json.loads((root/'tests/baseline_246_classic_contract.json').read_text())
     source=(root/'app/main_window.py').read_text()

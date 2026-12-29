@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import hashlib
 import json
 import os
@@ -130,7 +131,7 @@ def save_plugin_state(state: dict[str, Any]) -> None:
         PLUGIN_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
         atomic_write_json(PLUGIN_STATE_FILE, state, sort_keys=True)
     except Exception:
-        pass
+        _note_fallback()
 
 
 def _is_relative_safe_path(value: str) -> bool:
@@ -403,7 +404,7 @@ class PluginManager:
             if file_count > MAX_PLUGIN_FILES_SOFT:
                 issues.append(PluginIssue("warning", "plugin.issue.many_files", str(file_count)))
         except Exception:
-            pass
+            _note_fallback()
 
         valid = not any(i.severity == "error" for i in issues)
         state_entry = self._entry(plugin_id)

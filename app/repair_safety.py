@@ -54,47 +54,48 @@ def record(cid, event, **info):
     if cid in DIAGNOSTICS:
         return
     path = journal()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    row = dict(time=time.time(), command=cid, event=event, pid=os.getpid(), **info)
-    with path.open('a', encoding='utf-8') as stream:
-        stream.write(json.dumps(row, ensure_ascii=True) + '\n')
-        stream.flush()
-        os.fsync(stream.fileno())
+    from .repair_journal import append
+    append(path, dict(time=time.time(), command=cid, event=event, pid=os.getpid(), **info))
 
 
-def retry_blocked(cid):
+def retry_reason(cid):
+    from .repair_journal import reason
     if not needs_check(cid):
-        return False
+        return ''
     related = {cid}
     for group in GROUPS:
         if cid in group:
             related.update(group)
-    cutoff = time.time() - 86400
-    pending = set()
-    try:
-        with journal().open(encoding='utf-8') as stream:
-            for line in stream:
-                row = json.loads(line)
-                key = row['command']
-                if key in related and row['time'] >= cutoff:
-                    if row['event'] in ('started','failed','unconfirmed'):
-                        pending.add(key)
-                    elif row['event'] == 'verified':
-                        pending.discard(key)
-    except FileNotFoundError:
-        pass
-    except (ValueError, KeyError, TypeError, AttributeError):
-        return True
-    return bool(pending)
+    return reason(journal(), related, time.time())
+
+
+def retry_blocked(cid):
+    return bool(retry_reason(cid))
 
 
 def native(name, args, timeout):
-    result = subprocess.run([system_tool(name), *args], stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
-        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    data = result.stdout
+    from PySide6.QtCore import QThread
     from .console_encoding import decode_console_output
-    return result.returncode, decode_console_output(data).strip()
+    worker = QThread.currentThread()
+    with subprocess.Popen([system_tool(name), *args], stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as proc:
+        until = time.monotonic() + timeout
+        try:
+            while True:
+                if worker.isInterruptionRequested():
+                    raise InterruptedError('Check cancelled')
+                if time.monotonic() >= until:
+                    raise subprocess.TimeoutExpired(name, timeout)
+                try:
+                    output, _ = proc.communicate(timeout=0.2)
+                    return proc.returncode, decode_console_output(output).strip()
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.communicate()
 
 
 def powershell(script):
@@ -123,8 +124,13 @@ def block_reason(cid, pending=False, *, fast=False, continuing=False):
     if pending:
         return 'Neustart erforderlich / Restart required'
     try:
-        if not continuing and retry_blocked(cid):
-            return 'Fehlversuch oder ungeklärtes Ergebnis innerhalb von 24 h / Retry locked for 24 h'
+        if not continuing:
+            hold = retry_reason(cid)
+            if hold:
+                return hold
+            if cid in RESET and os.name == 'nt':
+                from .update_paths import validate_cache
+                validate_cache()
         code, state = powershell(UPDATE_STATE)
         if not code and state == 'idle' and not fast and cid == 'component_cleanup':
             if not store_clean():
@@ -142,7 +148,7 @@ CHECKS = {
     'quick_hardware_rescan': '(Get-PnpDevice -PresentOnly | Select-Object -First 1)',
     'quick_network_adapters_restart': "(Get-NetAdapter -Physical | Where-Object Status -eq Up)",
     'quick_time_resync': "(Get-Service W32Time).Status -eq 'Running'",
-    'flush_dns': '(Get-Command Get-DnsClientCache) -and (@(Get-DnsClientCache).Count -ge 0)',
+    'flush_dns': '(Get-Command Get-DnsClientCache)',
     'quick_dns_register': '(Get-DnsClient | Where-Object RegisterThisConnectionsAddress)',
     'renew_ip': "(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.AddressState -eq 'Preferred' -and $_.IPAddress -notmatch '^(127[.]|169[.]254[.])' })",
     'network_full_reset': '(Get-NetIPInterface) -and (Get-Service Dnscache)',
@@ -181,12 +187,19 @@ if ($n -ge 0 -and !(Get-Service wuauserv,bits,cryptsvc | Where-Object StartType 
         return (not code and text == 'OK'), 'WinHTTP'
     if cid in CHECKS:
         code, result = powershell("if (" + CHECKS[cid] + ") { 'OK' }")
-        return (not code and result == 'OK'), 'Windows / ' + cid
+        return (None if not code and result == 'OK' else False), 'Windows / ' + cid
     if cid in SERVICES:
         code, text = powershell("if (!(Get-Service " + SERVICES[cid] + " | Where-Object Status -ne Running)) { 'OK' }")
         return (not code and text == 'OK'), 'Get-Service'
-    if cid in DISM | RESET | SFC | {'component_cleanup'}:
+    if cid in RESET:
+        return None, 'Windows Update API'
+    if cid in DISM | SFC | {'component_cleanup'}:
         return True, ' + '.join(label for ids,label in (
             (DISM | {'component_cleanup'},'DISM /ScanHealth'),(SFC,'SFC /verifyonly'),
             (RESET,'Windows Update API')) if cid in ids)
     return None, 'Exitcode 0 · Wirkung manuell prüfen / Check result manually'
+
+
+def can_recheck(spec):
+    return spec.run_mode == 'capture' and spec.id in (
+        DISM | RESET | SFC | {'component_cleanup', 'winhttp_proxy_reset'} | CHECKS.keys() | SERVICES.keys())

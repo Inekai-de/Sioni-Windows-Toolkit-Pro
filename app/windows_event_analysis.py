@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import base64
 import binascii
 import contextlib
@@ -421,7 +422,7 @@ def _priority_for_pattern(
             elif age_hours <= 72:
                 recent_bonus = 4
         except Exception:
-            pass
+            _note_fallback()
 
     low_signal = _is_low_signal(provider_key, event_id)
     score = min(120, base + frequency_bonus + recent_bonus)

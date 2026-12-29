@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 from datetime import datetime
 from pathlib import Path
 import json
@@ -113,7 +114,7 @@ def _t(translator, key: str, default: str = "", **values: object) -> str:
         if translator is not None:
             return translator.text(key, default, **values)
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else default
     except Exception:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 from typing import Any
 
 from .command_catalog import CommandSpec
@@ -10,7 +11,7 @@ def _translator_text(translator: Any | None, key: str, default: str, **values: o
         if translator is not None and hasattr(translator, "text"):
             return translator.text(key, default, **values)
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else default
     except Exception:

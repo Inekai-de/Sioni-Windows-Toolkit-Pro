@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import html
 import platform
 from datetime import datetime
@@ -15,7 +16,7 @@ def _t(translator: Any, key: str, default: str = "", **values: object) -> str:
         if translator is not None and hasattr(translator, "text"):
             return translator.text(key, default, **values)
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else default
     except Exception:

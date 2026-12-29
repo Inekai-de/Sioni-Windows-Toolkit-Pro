@@ -8,10 +8,10 @@ from .layout_variant import LAYOUT_VARIANT
 
 APP_NAME = "Sioni Windows Toolkit Pro"
 APP_WEBSITE = "https://sioni.de"
-APP_VERSION_NUMBER = "3.1"
+APP_VERSION_NUMBER = "3.1.1"
 APP_EDITION = "Pro"
 APP_RELEASE_STAGE = ""
-APP_VERSION = "3.1"
+APP_VERSION = "3.1.1"
 APP_SHORT_NAME = f"SWT {APP_VERSION}"
 APP_WINDOW_TITLE = f"{APP_NAME} {APP_VERSION}"
 APP_COPYRIGHT = "(c) 2026 by Inekai"
@@ -65,4 +65,4 @@ HISTORY_DB = DATA_DIR / "history.sqlite"
 
 SETTINGS_FILE = DATA_DIR / "app_settings.json"
 
-APP_UPDATE_VERSION = "3.1"
+APP_UPDATE_VERSION = "3.1.1"

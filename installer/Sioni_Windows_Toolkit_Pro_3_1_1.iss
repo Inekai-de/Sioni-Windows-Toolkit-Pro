@@ -4,8 +4,8 @@
 #endif
 
 #define MyAppName "Sioni Windows Toolkit Pro"
-#define MyAppVersion "3.1"
-#define MyAppDisplayVersion "3.1"
+#define MyAppVersion "3.1.1"
+#define MyAppDisplayVersion "3.1.1"
 #define MyAppPublisher "Sioni"
 #define MyAppExeName "Sioni Windows Toolkit Pro.exe"
 
@@ -18,10 +18,10 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL=https://sioni.de
 AppSupportURL=https://sioni.de
 AppUpdatesURL=https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/latest
-VersionInfoVersion=3.1.0.0
+VersionInfoVersion=3.1.1.0
 VersionInfoProductName={#MyAppName}
-VersionInfoProductVersion=3.1.0.0
-VersionInfoProductTextVersion=3.1
+VersionInfoProductVersion=3.1.1.0
+VersionInfoProductTextVersion=3.1.1
 VersionInfoCompany={#MyAppPublisher}
 DefaultDirName={autopf}\Sioni Windows Toolkit Pro
 DefaultGroupName=Sioni Windows Toolkit Pro
@@ -32,7 +32,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=..\dist_installer
-OutputBaseFilename=Sioni_Windows_Toolkit_Pro_3.1_Setup_Windows_x64
+OutputBaseFilename=Sioni_Windows_Toolkit_Pro_3.1.1_Setup_Windows_x64
 SetupIconFile=..\app\assets\app_icon.ico
 WizardImageFile=assets\Sioni_Wizard_Logo.png
 WizardSmallImageFile=..\app\assets\app_icon.png

@@ -46,7 +46,7 @@ class NativeUpdateShutdown(unittest.TestCase):
             script.write_text(
                 '#define MyAppName "Sioni Windows Toolkit Pro"\n'
                 '#define MyAppExeName "Sioni Windows Toolkit Pro.exe"\n'
-                '#define MyAppVersion "3.1"\n#define MyAppDisplayVersion "3.1"\n'
+                '#define MyAppVersion "3.1.1"\n#define MyAppDisplayVersion "3.1.1"\n'
                 '[Setup]\nAppId=Sioni-Temp-Update-Test\nAppName=Test\nAppVersion=1\n'
                 'PrivilegesRequired=lowest\nUninstallable=no\nUsePreviousAppDir=no\n'
                 f'DefaultDirName={target}\nOutputDir={root}\nOutputBaseFilename=probe\n'

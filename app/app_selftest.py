@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 from dataclasses import dataclass
 from pathlib import Path
 import os
@@ -40,7 +41,7 @@ def _t(translator: Any, key: str, default: str = "", **values: object) -> str:
         if translator is not None and hasattr(translator, "text"):
             return str(translator.text(key, default, **values))
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else (default or key)
     except Exception:
@@ -336,7 +337,7 @@ def _windows_build_selftest_detail() -> str:
     except Exception:
         # Fallback bleibt bewusst harmlos: RtlGetVersion liefert zumindest die
         # Hauptbuildnummer; platform.platform() nur als letzte technische Reserve.
-        pass
+        _note_fallback()
 
     full_build = build
     if build and ubr and not build.endswith(f".{ubr}"):

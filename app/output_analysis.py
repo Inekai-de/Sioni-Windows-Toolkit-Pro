@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 from dataclasses import dataclass, replace
 import re
 
@@ -48,7 +49,7 @@ def _tr(translator: object | None, key: str, default: str, **values: object) -> 
         try:
             return translator.text(key, default, **values)
         except Exception:
-            pass
+            _note_fallback()
     try:
         return default.format(**values) if values else default
     except Exception:

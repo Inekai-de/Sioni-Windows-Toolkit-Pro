@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import ctypes
 import locale
 import ntpath
@@ -47,7 +48,7 @@ def _windows_ui_locale_name() -> str:
         if mapped:
             return str(mapped)
     except Exception:
-        pass
+        _note_fallback()
     try:
         current = locale.getlocale()[0]
         return str(current or "")
@@ -60,7 +61,7 @@ def _t(translator: Any, key: str, default: str = "", **values: object) -> str:
         if translator is not None and hasattr(translator, "text"):
             return str(translator.text(key, default, **values))
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else (default or key)
     except Exception:
@@ -112,6 +113,8 @@ class RunnerHandle(QObject):
     def __init__(self, spec: CommandSpec, translator: Any = None, parent: QObject | None = None):
         super().__init__(parent)
         self.spec = spec
+        self.verification_only = False
+        self.verification_result = None
         self._translator = translator
         self._index = 0
         self._last_code = 0
@@ -145,6 +148,11 @@ class RunnerHandle(QObject):
         if self.spec.id == safety.DISABLED:
             self._finish_with_recovery(-1)
             return
+        if self.verification_only:
+            self._audited = True
+            self._finish_pending_code = 0
+            self._safety_probe("after")
+            return
         if is_windows() and safety.needs_check(self.spec.id):
             self._safety_probe("before")
             return
@@ -160,6 +168,7 @@ class RunnerHandle(QObject):
     def _probe_finished(self):
         self._helper_pending = False
         ok, detail = self._probe.result
+        self.verification_result = ok, detail
         if self._probe.phase in ('before', 'between'):
             if not ok or self._cancel_requested:
                 self.output.emit("[STOP] " + detail + "\n")
@@ -170,6 +179,10 @@ class RunnerHandle(QObject):
             else:
                 self._begin_run()
             return
+        if self._cancel_requested:
+            self.output.emit("[CHECK CANCELLED] " + _t(self._translator, "s311.open", "Wirkung ungeprüft") + "\n")
+        elif ok is None:
+            self.output.emit("[CHECK OPEN] " + _t(self._translator, "s311.open", "Wirkung ungeprüft") + "\n")
         self.output.emit(("[CHECK FAILED] " if ok is False else "[CHECK] ") + detail + "\n")
         self._complete(-1 if self._cancel_requested else (1 if ok is False else 0), detail, ok)
 
@@ -216,6 +229,10 @@ class RunnerHandle(QObject):
         if self._completed:
             return
         self._cancel_requested = True
+        probe = getattr(self, "_probe", None)
+        if self._helper_pending and probe is not None and probe.isRunning():
+            probe.requestInterruption()
+            return
         guard = self._service_guard
         if self._finish_pending_code is not None or (guard is not None and guard.phase == "recovering"):
             self.output.emit(_t(self._translator, "runner.service_recovery_wait", "Abbruch vorgemerkt. Die Dienstwiederherstellung wird noch abgeschlossen.") + "\n")
@@ -258,7 +275,11 @@ class RunnerHandle(QObject):
 
     def _complete(self, code, detail, verified):
         if getattr(self, "_audited", False):
-            event = "failed" if code else ("verified" if verified else "exit_only")
+            event = "failed" if code else ("verified" if verified else "prerequisite_only")
+            if self._cancel_requested and getattr(getattr(self, "_probe", None), "phase", "") == "after":
+                event = "check_cancelled"
+            if self.verification_only:
+                event = "rechecked" if code == 0 else "recheck_incomplete"
             try:
                 safety.record(self.spec.id, event, code=code, check=detail)
             except OSError as exc:
@@ -304,7 +325,7 @@ class RunnerHandle(QObject):
                 if cp:
                     return f"cp{cp}"
             except Exception:
-                pass
+                _note_fallback()
         return locale.getpreferredencoding(False) or "utf-8"
 
     def _build_program_args(self, command: str) -> tuple[str, list[str]]:
@@ -800,7 +821,7 @@ def launch_external_command(command: str, translator: Any = None) -> None:
             return
     except Exception:
         # If Popen fails, still try ShellExecuteW below.
-        pass
+        _note_fallback()
 
     result = ctypes.windll.shell32.ShellExecuteW(None, "open", executable, params or None, None, 1)
     if int(result) <= 32:

@@ -1,11 +1,10 @@
-Sioni Windows Toolkit Pro 3.1
+Sioni Windows Toolkit Pro 3.1.1
 
-• Diagnose als Standard. Jeder Eingriff braucht eine eigene Freigabe.
-• Reparatur-Assistent mit befundabhängigen Vorschlägen. Kein pauschaler Update-Reset.
-• Lokale DISM-Quellen werden nach Buildfamilie, Edition, Architektur, Sprachen und Patchstand geprüft.
-• Update- und Neustartsperren, Prüfung vor Bereinigung, kein ResetBase im Bedienablauf.
-• Stopp bei Fehlern, Nachkontrollen und Protokoll mit Wiederholungsschutz.
-• Vor kritischen Eingriffen zuerst ein vollständiges Systemabbild erstellen.
-• Beide Ansichten bleiben erhalten. Updates erfolgen über GitHub.
+• Update-Reparaturen prüfen den aktiven Windows-Pfad vor dem Dienststopp.
+• Nachprüfungen sind abbrechbar. Die App unterscheidet offene Ergebnisse von bestätigten Reparaturen.
+• Beschädigte Protokolle werden erkannt. Die Schutzpause ist zeitlich begrenzt.
+• Suche nach Befehlsnamen und Parametern, erreichbare Aktionen und besser lesbare Tabellen.
+• Kacheln werden wiederverwendet. Sprachwechsel hinterlassen keine alten Menüs.
+• Beide Ansichten, sechs Sprachen und GitHub-Updates bleiben erhalten.
 
-Diagnostics by default. Each intervention requires separate approval. Local DISM sources are checked against the installed system. Repairs stop on critical errors. Review the logs and verify external tools manually. Create a full system image before high-risk changes.
+Windows Update repairs check the active Windows directory. Verification is cancellable and partial results are labelled. The app detects damaged logs, reuses command tiles and improves search and navigation. Both layouts and all six languages remain available.

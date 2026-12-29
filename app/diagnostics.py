@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .recovery_log import note as _note_fallback
 import json
 import os
 import platform
@@ -32,7 +33,7 @@ def _t(translator: object | None, key: str, default: str, **values: object) -> s
         if translator is not None and hasattr(translator, "text"):
             return str(translator.text(key, default, **values))
     except Exception:
-        pass
+        _note_fallback()
     try:
         return default.format(**values) if values else default
     except Exception:
@@ -457,7 +458,7 @@ def _safe_add_file(zf: zipfile.ZipFile, file_path: Path, arcname: str) -> bool:
             zf.write(file_path, arcname)
             return True
     except Exception:
-        pass
+        _note_fallback()
     return False
 
 
@@ -696,7 +697,7 @@ def create_diagnostic_package(session_output: str = "", translator: object | Non
                 zf.write(log_file, f"logs/{log_file.name}")
                 _safe_write_text_to_zip(zf, f"logs_tail/{log_file.stem}_tail.txt", _tail_text(log_file, translator=translator))
             except Exception:
-                pass
+                _note_fallback()
 
         for report_file in _latest_files(REPORT_DIR, ("*.txt", "*.html"), limit=8):
             _safe_add_file(zf, report_file, f"reports/{report_file.name}")
