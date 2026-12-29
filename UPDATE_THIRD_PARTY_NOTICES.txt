@@ -1,46 +1,12 @@
-tuf 7.0.0
-License: Apache-2.0 OR MIT
-Home: 
+Sioni Windows Toolkit Pro 3 – Hinweise zu Fremdkomponenten
 
-securesystemslib 1.5.1
-License: MIT
-Home: 
+Das Toolkit nutzt Qt 6 und PySide6 (Qt for Python, LGPLv3).
+Die MIT-Lizenz des Toolkits gilt nur für den eigenen Quellcode.
+Qt-Quellen und Lizenztexte: https://download.qt.io/official_releases/
+Qt for Python: https://code.qt.io/cgit/pyside/pyside-setup.git/
+Die Onedir-Ausgabe stellt die dynamischen Bibliotheken zum Austausch bereit.
 
-cryptography 50.0.2
-License: Apache-2.0 OR BSD-3-Clause
-Home: 
-
-cffi 2.1.1
-License: MIT-0
-Home: 
-
-pycparser 3.0
-License: BSD-3-Clause
-Home: 
-
-urllib3 2.8.0
-License: MIT
-Home: 
-
-packaging 26.3
-License: Apache-2.0 OR BSD-2-Clause
-Home: 
-
-PySide6 6.11.1
-License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
-Home: 
-
-PySide6_Addons 6.11.1
-License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
-Home: 
-
-PySide6_Essentials 6.11.1
-License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
-Home: 
-
-shiboken6 6.11.1
-License: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
-Home: 
-
-PHP is supplied by the hosting provider. Qt/PySide6 license terms apply to Windows distributions.
-The component list documents versions; it does not grant additional distribution rights.
+Python (PSF), PyInstaller (GPL mit Bootloader-Ausnahme), TUF (Apache-2.0 oder MIT),
+securesystemslib (MIT), cryptography (Apache-2.0 oder BSD), packaging (Apache-2.0 oder BSD).
+Die mitgelieferten Lizenztexte der installierten Pakete liegen unter licenses.
+Windows und das Windows-Logo sind Marken von Microsoft.

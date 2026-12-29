@@ -166,7 +166,7 @@ class UpdateDialog(QDialog):
         title.setWordWrap(True)
         heading.addWidget(title, 1)
         layout.addLayout(heading)
-        installed = self.installed_label = QLabel(tr("installed").format(version=current_version))
+        installed = self.installed_label = QLabel(tr("installed").format(version="3" if current_version == "3.0" else current_version))
         installed.setWordWrap(True)
         layout.addWidget(installed)
         mode = self.mode_label = QLabel(tr("mode_portable") if config and config.kind == "portable" else tr("mode_installer"))
@@ -325,7 +325,7 @@ class UpdateDialog(QDialog):
         tr = self._text
         self.setWindowTitle(tr("title"))
         self.title_label.setText(tr("title"))
-        self.installed_label.setText(tr("installed").format(version=self.current_version))
+        self.installed_label.setText(tr("installed").format(version="3" if self.current_version == "3.0" else self.current_version))
         self.mode_label.setText(tr("mode_portable") if self.config and self.config.kind == "portable" else tr("mode_installer"))
         self.auto_box.setText(tr("automatic"))
         self.skip_button.setText(tr("skip"))

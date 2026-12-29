@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .app_info import APP_NAME, APP_RELEASE_STAGE, APP_VERSION_NUMBER
+from .app_info import APP_WINDOW_TITLE, APP_VERSION
 from .comfort import ID_ROLE
 from .command_catalog import find_command
 from .command_grid import CommandGrid, CommandRow
@@ -382,7 +382,7 @@ class TileShell(QWidget):
         layout = QHBoxLayout(frame)
         layout.setContentsMargins(18, 5, 18, 5)
         layout.setSpacing(8)
-        self.brand = QLabel(f"{APP_NAME}  {APP_VERSION_NUMBER} {APP_RELEASE_STAGE}")
+        self.brand = QLabel(APP_WINDOW_TITLE)
         self.brand.setObjectName("TileBrand")
         layout.addWidget(self.brand)
         self.nav_buttons = []
@@ -420,7 +420,7 @@ class TileShell(QWidget):
             self.footer_buttons.append((button, key, default, icon))
             row.addWidget(button)
         row.addStretch(1)
-        self.variant_label = QLabel(f"{APP_VERSION_NUMBER} {APP_RELEASE_STAGE}")
+        self.variant_label = QLabel(APP_VERSION)
         row.addWidget(self.variant_label)
         return frame
 

@@ -1,5 +1,6 @@
 """Build and smoke-test both Windows x64 distributions from a clean checkout."""
 import hashlib
+import importlib.metadata as metadata
 import json
 import os
 from pathlib import Path
@@ -44,6 +45,25 @@ def probe(folder):
             lang = data.get("expected_language", lang)
 
 
+def notices(folder):
+    base = folder/"licenses"
+    base.mkdir(exist_ok=True)
+    for name in ("PySide6-Essentials", "shiboken6", "tuf", "securesystemslib", "cryptography",
+                 "packaging", "urllib3", "cffi", "pycparser", "pyinstaller"):
+        try:
+            dist = metadata.distribution(name)
+        except metadata.PackageNotFoundError:
+            continue
+        dest = base / (name+"-"+dist.version)
+        dest.mkdir(exist_ok=True)
+        for part in dist.files or []:
+            if ".dist-info/" in str(part) and part.name.lower().startswith(("license","copying","notice")):
+                shutil.copyfile(dist.locate_file(part), dest/part.name)
+    psf = Path(sys.base_prefix) / "LICENSE.txt"
+    if psf.exists():
+        shutil.copyfile(psf,base/"Python.txt")
+
+
 def main():
     os.chdir(ROOT)
     if sys.platform != "win32" or sys.maxsize < 2**32:
@@ -64,6 +84,7 @@ def main():
         if mode == "onefile":
             (folder/"portable.flag").touch()
             shutil.copy(folder / EXE, OUT / (PREFIX+"Portable_Windows_x64.exe"))
+        notices(folder)
         probe(folder)
         kind = "Onedir" if mode == "onedir" else "Portable"
         archive = shutil.make_archive(str(OUT/(PREFIX+kind+"_Windows_x64")), "zip", folder)
