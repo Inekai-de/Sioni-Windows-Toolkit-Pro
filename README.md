@@ -1,12 +1,14 @@
-# Sioni Windows Toolkit Pro 3
+# Sioni Windows Toolkit Pro 3.1
 
 **Deutsch** · [English](README.en.md)
 
-**[Installer herunterladen (EXE)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Setup_Windows_x64.exe)** · **[Portable ZIP](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Portable_Windows_x64.zip)** · [Quellpaket](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Quellcode.zip) · [SHA-256](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/SHA256SUMS.txt)
+**[Installer herunterladen (EXE)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Setup_Windows_x64.exe)** · **[Portable ZIP](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Portable_Windows_x64.zip)** · [Quellpaket](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Quellcode.zip) · [SHA-256](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/SHA256SUMS.txt)
 
-[![Version 3](https://img.shields.io/badge/Version-3-1469b8)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/tag/v3) ![Windows x64](https://img.shields.io/badge/Windows-x64-155399) ![Sprachen](https://img.shields.io/badge/Sprachen-6-087966) ![Portable ZIP](https://img.shields.io/badge/Portable-ZIP-087966) [![MIT](https://img.shields.io/badge/License-MIT-6450ad)](LICENSE) [![Downloads](https://img.shields.io/github/downloads/Inekai-de/Sioni-Windows-Toolkit-Pro/total?color=1469b8)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases) [![Windows build](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/actions/workflows/windows.yml/badge.svg)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/actions/workflows/windows.yml)
+**3.1 startet mit Diagnose.** Bestätige einen Eingriff nur bei einem konkreten Problem. Erstelle vor kritischen Änderungen ein vollständiges Systemabbild. [Schutzmaßnahmen und Befehlsliste](docs/SAFETY-3.1.md)
 
-Kostenloses Privatprojekt für Windows 10 und 11 (x64). Das Toolkit bündelt 103 Befehle und Hilfen für Diagnose, Wartung und Reparatur. Es zeigt vor dem Start, was ein Befehl tut, welche Rechte er braucht und welche Risiken er hat.
+[![Version 3.1](https://img.shields.io/badge/Version-3.1-1469b8)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/tag/v3.1) ![Windows x64](https://img.shields.io/badge/Windows-x64-155399) ![Sprachen](https://img.shields.io/badge/Sprachen-6-087966) ![Portable ZIP](https://img.shields.io/badge/Portable-ZIP-087966) [![MIT](https://img.shields.io/badge/License-MIT-6450ad)](LICENSE) [![Downloads](https://img.shields.io/github/downloads/Inekai-de/Sioni-Windows-Toolkit-Pro/total?color=1469b8)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases) [![Windows build](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/actions/workflows/windows.yml/badge.svg)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/actions/workflows/windows.yml)
+
+Kostenloses Privatprojekt für Windows 10 und 11 (x64). Das Toolkit bündelt 102 Befehle und Hilfen für Diagnose, Wartung und Reparatur. Es zeigt vor dem Start, was ein Befehl tut, welche Rechte er braucht und welche Risiken er hat.
 
 **6 Oberflächensprachen**  
 Deutsch · English · Español · Français · Italiano · Português
@@ -15,10 +17,10 @@ Deutsch · English · Español · Français · Italiano · Português
 
 | Datei | Verwendung |
 | --- | --- |
-| [Setup für Windows x64](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Setup_Windows_x64.exe) | Normale Installation oder Umstieg von einer älteren Ausgabe |
-| [Portable Version (ZIP)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Portable_Windows_x64.zip) | Vollständig entpacken und die Anwendung starten. Die Datei `portable.flag` neben der EXE belassen. Einstellungen und Protokolle liegen im Unterordner `Data`. |
-| [Onedir-ZIP](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Onedir_Windows_x64.zip) | Entpackte Anwendung mit separaten Bibliotheken, ohne Setup |
-| [Portable-Update (EXE)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3/Sioni_Windows_Toolkit_Pro_3_Portable_Windows_x64.exe) | Ersatzdatei für das integrierte Portable-Update. Beim ersten Start die ZIP verwenden. |
+| [Setup für Windows x64](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Setup_Windows_x64.exe) | Normale Installation oder Umstieg von einer älteren Ausgabe |
+| [Portable Version (ZIP)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Portable_Windows_x64.zip) | Vollständig entpacken und die Anwendung starten. Die Datei `portable.flag` neben der EXE belassen. Einstellungen und Protokolle liegen im Unterordner `Data`. |
+| [Onedir-ZIP](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Onedir_Windows_x64.zip) | Entpackte Anwendung mit separaten Bibliotheken, ohne Setup |
+| [Portable-Update (EXE)](https://github.com/Inekai-de/Sioni-Windows-Toolkit-Pro/releases/download/v3.1/Sioni_Windows_Toolkit_Pro_3.1_Portable_Windows_x64.exe) | Ersatzdatei für das integrierte Portable-Update. Beim ersten Start die ZIP verwenden. |
 
 ## Erste Schritte
 
@@ -36,7 +38,7 @@ Die Bilder zeigen die deutsche Oberfläche aus einem isolierten Qt-Testlauf. Die
 
 ## Updates und Datenschutz
 
-App-Updates kommen ausschließlich aus den GitHub Releases dieses Projekts. Das Toolkit prüft die signierten TUF-Metadaten, Pakettyp, Version, Größe und SHA-256 vor der Installation. Die automatische Suche ist abschaltbar. Bei der Anfrage sieht GitHub die IP-Adresse und angeforderten Dateien. Die App sendet dabei keine Diagnoseprotokolle. Bereits installierte ältere Versionen kennen diese GitHub-Adresse noch nicht.
+App-Updates kommen ausschließlich aus den GitHub Releases dieses Projekts. Das Toolkit prüft die signierten TUF-Metadaten, Pakettyp, Version, Größe und SHA-256 vor der Installation. Die automatische Suche ist abschaltbar. Bei der Anfrage sieht GitHub die IP-Adresse und angeforderten Dateien. Die App sendet dabei keine Diagnoseprotokolle. Ab Version 3 lässt sich das Update direkt in der App abrufen.
 
 ## Entwicklung
 
